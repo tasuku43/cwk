@@ -58,6 +58,9 @@ func TestMessagesResourcesCatalogDeclaresExactTypedInputsAndShowReferences(t *te
 			t.Errorf("%s input = %+v, want required %s reference", flag, input, kind)
 		}
 	}
+	if description := inputs["--message"].Description; !strings.Contains(description, "そのまま") || !strings.Contains(description, "完全一致") {
+		t.Fatalf("message reference guidance = %q", description)
+	}
 	kind := inputs["--kind"]
 	if !kind.Required || !reflect.DeepEqual(kind.AllowedValues, []string{"files", "tasks", "all"}) {
 		t.Errorf("kind input = %+v, want required files|tasks|all", kind)
@@ -443,7 +446,7 @@ func TestMessageListCatalogPublishesBoundedSelectionInputs(t *testing.T) {
 	count := inputs["--count"]
 	if count.Name == "" || count.Required || count.Repeatable || count.Source != InputSourceFlag ||
 		len(count.AllowedValues) != 0 || count.ReferenceKind != "" ||
-		!strings.Contains(count.Description, "1") || !strings.Contains(count.Description, "100") || !strings.Contains(count.Description, "主要アンカー") ||
+		!strings.Contains(count.Description, "1") || !strings.Contains(count.Description, "100") || !strings.Contains(count.Description, "対象発言") ||
 		!strings.Contains(count.Description, "--start-index起点") ||
 		!strings.Contains(count.Description, "返信文脈") {
 		t.Fatalf("count input contract = %+v", count)
@@ -475,7 +478,7 @@ func TestMessageListCatalogPublishesBoundedSelectionInputs(t *testing.T) {
 	if context.Required || !reflect.DeepEqual(context.AllowedValues, []string{"none", "replies"}) ||
 		!strings.Contains(context.Description, "1ホップ") ||
 		!strings.Contains(context.Description, "replies") || !strings.Contains(context.Description, "none") ||
-		!strings.Contains(context.Description, "型付き同室返信元/先") || !strings.Contains(context.Description, "範囲内") {
+		!strings.Contains(context.Description, "明示された同室返信元/先") || !strings.Contains(context.Description, "範囲内") {
 		t.Fatalf("context input contract = %+v", context)
 	}
 	resolution := inputs["--resolve-relations"]
