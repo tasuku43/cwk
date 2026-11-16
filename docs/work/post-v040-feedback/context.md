@@ -1,0 +1,13 @@
+# Context
+
+The original feedback is the user-provided 2026-11-07 document. `v0.4.0` was released from `28e61397a0321a5bb0a054c5881d91a86dcb0fe6`; Release Actions succeeded, the five archive checksums matched, the isolated macOS arm64 binary reported the version and revision, and the Homebrew Formula PR #63 was merged automatically. A fresh Luna review independently matched its two macOS checksums against the assets. A clean Homebrew installation was not performed and the user's existing Homebrew installation was not changed.
+
+Two exploratory agent runs exercised message-link discovery and synthetic message-resource lookup. They are not the requested settings-present/settings-absent comparison. No model token usage or complete independent tool audit was captured. Preserve those limitations.
+
+Known open areas include #3's rejected `cwk` directory symlink and non-specific diagnosis; #4's conservative unknown result and retained 20-second timeout; #7's unresolved notification event grammar and undecided cleaned-body presentation; #8's quote candidate versus proven identity; #15's terminology; optional output links; and complete comparative evaluation. Go 1.26.11 passed security immediately before release. The user cannot provide notification examples; do not ask again or parse unverified human text as an event.
+
+
+The user supplied a second feedback document comparing cwk with other tools. The reported comparisons are historical observations from 2026-11-07, not verified current competitor capabilities, and its byte counts are not token counts. In the current code, typed tasks retain `LimitTime` and `LimitType`, but the personal-task projection omits both and the room-task projection omits the type. Messages retain `UpdateTime` in the typed DTO, but its public output must be checked. `--contains` and typed recipients/replies already address the overlapping requests; v0.4.0 completed the Homebrew release. Windows arm64 and the merits of self-update/install script remain decisions, not assumed requirements.
+
+
+Previously implemented changes in v0.4.0 include the command-selection dispatch boundary (#0), Go 1.26.11 and a same-minor patch-proposal workflow with no auto-merge (#2), disabled-command guidance (#5), link discovery and bounded context (#6), bounded contains filtering (#9), help and routing improvements (#10–14 and #16), error guidance (#17), exit-code documentation (#18), User-Agent (#19), untracked Claude-local file handling (#20), and Go-version diagnosis (#21). They are not repeated as new features in this packet. Where the original proposal was broader, the listed open areas retain that distinction; in particular #3, #4, #7, #8 and #15 are not claimed fully resolved.
