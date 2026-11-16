@@ -6,7 +6,7 @@
 - [x] Complete configuration diagnosis (#3) as one reviewed, tested commit.
 - [x] Complete message edit-time output (comparison #4) as one reviewed, tested commit.
 - [x] Complete reference terminology and measure help bytes (original #15; comparison #5) as one reviewed, tested commit.
-- [ ] Assess mutation reconciliation (#4), recording evidence and committing any warranted change separately.
+- [x] Assess mutation reconciliation (#4), recording evidence and committing any warranted change separately.
 - [ ] Assess message body, notifications and quote identity (#7–8), with any accepted change separately reviewed and committed.
 - [ ] Assess distribution alternatives, resolve or explicitly document the remaining optional items and live-test limits.
 - [ ] Perform the settings-present/settings-absent comparison on fixed source and record limitations.

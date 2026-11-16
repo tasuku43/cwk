@@ -420,7 +420,7 @@ Primary sources: Chatwork's
 [`GET /me` reference](https://developer.chatwork.com/reference/get-me), and
 [invite-link update reference](https://developer.chatwork.com/reference/put-rooms-room_id-link).
 
-All Chatwork mutations are unsafe for automatic retry under this first contract because the provider snapshot supplies no CLI-owned idempotency guarantee. An unknown post-send outcome is non-retryable and its catalog fault names a read-only reconciliation command. That command may inspect the target or parent scope but cannot call a create/write task.
+All Chatwork mutations are unsafe for automatic retry under this first contract because the provider snapshot supplies no CLI-owned idempotency guarantee. An unknown outcome after `http.Do` begins is non-retryable and its catalog fault names a read-only reconciliation command. That command may inspect the target or parent scope but cannot call a create/write task.
 
 The catalog recovery for an unknown message send is `messages reconcile-send`.
 It validates the body before provider I/O, performs an optional exact reply GET,
@@ -434,6 +434,8 @@ read once before provider I/O and held in a one-use zeroed matcher. The current
 account lookup is not evidence of the original send account; past identical
 posts, changed account, propagation delay, history bounds, access restriction,
 edits/deletions, changed file or reply author prevent a known outcome.
+
+The feedback-driven reassessment retains the 20-second ordinary mutation limit and the one-attempt policy. The observed slow historical calls do not establish whether increasing the timeout would improve the outcome; the retained synthetic timing observation in [mutation-timeout evidence](work/mutation-timeout-evidence/context.md) tests local timeout wiring, not Chatwork delivery. `chatwork_mutation_not_dispatched` proves only the documented pre-`Do` cases; a connection-related error returned after `Do` starts is still unknown even if it may have occurred before a connection was established. The reconciliation task exposes matching candidates and window coverage, not a definitive sent/not-sent verdict. Revisiting these limits requires evidence that supports a narrower transport guarantee or an alternative timeout, not a guess from elapsed time.
 
 ## Failure and recovery contract
 
