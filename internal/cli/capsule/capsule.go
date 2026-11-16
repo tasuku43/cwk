@@ -827,18 +827,18 @@ func relation(kind string, value chatwork.Relation) string {
 }
 
 func renderPersonalTasks(output *strings.Builder, tasks []chatwork.WorkTask, coverage chatwork.Coverage) {
-	renderCollectionPrelude(output, "personal-tasks", len(tasks), coverage, `task-ref room-ref assigned-by-ref message-ref "body" status`)
+	renderCollectionPrelude(output, "personal-tasks", len(tasks), coverage, `task-ref room-ref assigned-by-ref message-ref "body" status limit-time limit-type deadline-state [deadline-jst]`)
 	for _, task := range tasks {
-		line(output, "%s %s %s %s %s %s",
-			ref(task.Ref), ref(task.Room.Ref), ref(task.AssignedBy.Ref), ref(task.Message), quoted(task.Body), atom(task.Status))
+		fmt.Fprintf(output, "%s %s %s %s %s %s", ref(task.Ref), ref(task.Room.Ref), ref(task.AssignedBy.Ref), ref(task.Message), quoted(task.Body), atom(task.Status))
+		appendTaskDeadline(output, task, false)
 	}
 }
 
 func renderRoomTasks(output *strings.Builder, tasks []chatwork.WorkTask, coverage chatwork.Coverage) {
-	renderCollectionPrelude(output, "room-tasks", len(tasks), coverage, `task-ref room-ref account-ref message-ref "body" status limit-time`)
+	renderCollectionPrelude(output, "room-tasks", len(tasks), coverage, `task-ref room-ref account-ref message-ref "body" status limit-time limit-type deadline-state [deadline-jst]`)
 	for _, task := range tasks {
-		line(output, "%s %s %s %s %s %s %d",
-			ref(task.Ref), ref(task.Room.Ref), ref(task.Account.Ref), ref(task.Message), quoted(task.Body), atom(task.Status), task.LimitTime)
+		fmt.Fprintf(output, "%s %s %s %s %s %s", ref(task.Ref), ref(task.Room.Ref), ref(task.Account.Ref), ref(task.Message), quoted(task.Body), atom(task.Status))
+		appendTaskDeadline(output, task, false)
 	}
 }
 
@@ -847,8 +847,33 @@ func renderRoomTask(output *strings.Builder, task chatwork.WorkTask) {
 }
 
 func renderRoomTaskLine(output *strings.Builder, prefix string, task chatwork.WorkTask) {
-	line(output, "%stask-ref=%s room-ref=%s account-ref=%s message-ref=%s body=untrusted:%s status=%s limit-time=%d",
-		prefix, ref(task.Ref), ref(task.Room.Ref), ref(task.Account.Ref), ref(task.Message), quoted(task.Body), atom(task.Status), task.LimitTime)
+	fmt.Fprintf(output, "%stask-ref=%s room-ref=%s account-ref=%s message-ref=%s body=untrusted:%s status=%s", prefix, ref(task.Ref), ref(task.Room.Ref), ref(task.Account.Ref), ref(task.Message), quoted(task.Body), atom(task.Status))
+	appendTaskDeadline(output, task, true)
+}
+
+func appendTaskDeadline(output *strings.Builder, task chatwork.WorkTask, labeled bool) {
+	seconds := "unknown"
+	if task.LimitTime != nil {
+		seconds = strconv.FormatInt(*task.LimitTime, 10)
+	}
+	state := task.DeadlineState()
+	if labeled {
+		fmt.Fprintf(output, " limit-time=%s limit-type=%s deadline-state=%s", seconds, task.DeadlineType(), state)
+	} else {
+		fmt.Fprintf(output, " %s %s %s", seconds, task.DeadlineType(), state)
+	}
+	if state == chatwork.TaskDeadlineDate || state == chatwork.TaskDeadlineTime {
+		value := formatSendTimeJST(*task.LimitTime)
+		if state == chatwork.TaskDeadlineDate {
+			value = value[:10]
+		}
+		if labeled {
+			fmt.Fprintf(output, " deadline-jst=%s", value)
+		} else {
+			fmt.Fprintf(output, " %s", value)
+		}
+	}
+	output.WriteByte('\n')
 }
 
 func renderCreatedTasks(output *strings.Builder, creation chatwork.RoomScopedCreation) {
@@ -1264,7 +1289,10 @@ func validateExternalText(result chatwork.Result) error {
 		addAccount(task.Account)
 		addAccount(task.AssignedBy)
 		values = append(values, task.Room.Name, task.Room.Type, task.Room.Role, task.Room.IconURL,
-			task.Room.Description, task.Body, task.Status, task.LimitType)
+			task.Room.Description, task.Body, task.Status)
+		if task.LimitType != nil {
+			values = append(values, *task.LimitType)
+		}
 	}
 	for _, file := range result.Files {
 		addAccount(file.Account)

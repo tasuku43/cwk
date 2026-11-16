@@ -470,6 +470,8 @@ For every remotely decoded shape, commit the smallest legally publishable fixtur
 
 Record fixture provenance, schema/version, checksum, license, and whether it was synthesized. A generator is pinned, deterministic, and unable to register a public command or relax an effect automatically. Schema drift fails a contract test and becomes a reviewed product/security decision when it changes capability, output, or impact.
 
+Chatwork task results retain independent presence of `limit_time` and `limit_type`; missing or JSON null means unknown, not zero or `none`, while a JSON type violation fails decoding. The archived official [Chatwork RAML](https://github.com/chatwork/api/blob/master/RAML/api-ja.raml) lists both fields and `none`/`date`/`time`; JST conversion is cwk presentation policy and does not claim provider date-only timezone semantics.
+
 ## Chatwork semantic-output boundary
 
 Chatwork message responses cross two distinct compatibility boundaries:

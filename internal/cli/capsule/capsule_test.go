@@ -909,8 +909,8 @@ func TestRenderCollectionsUseOneFixedSchemaAndPositionalRecord(t *testing.T) {
 		{chatwork.TaskContactsList, "contacts count=1 complete=true\nexternal-text=untrusted escaped\nschema: account-ref room-ref \"name\" [organization]\n7 42 \"Synthetic Account\"\n"},
 		{chatwork.TaskRoomsList, "rooms count=1 complete=true\nexternal-text=untrusted escaped\nschema: room-ref \"name\" type role unread mentions tasks\n42 \"Synthetic Room\" \"\" \"\" 0 0 0\n"},
 		{chatwork.TaskMembersList, "members count=1 complete=true\nexternal-text=untrusted escaped\nschema: account-ref \"name\" role\n7 \"Synthetic Account\" \"\"\n"},
-		{chatwork.TaskPersonalTasksList, "personal-tasks count=1 limit=100 complete=false\nexternal-text=untrusted escaped\nschema: task-ref room-ref assigned-by-ref message-ref \"body\" status\n200 42 7 100 \"\" \"\"\n"},
-		{chatwork.TaskRoomTasksList, "room-tasks count=1 limit=100 complete=false\nexternal-text=untrusted escaped\nschema: task-ref room-ref account-ref message-ref \"body\" status limit-time\n200 42 7 100 \"\" \"\" 0\n"},
+		{chatwork.TaskPersonalTasksList, "personal-tasks count=1 limit=100 complete=false\nexternal-text=untrusted escaped\nschema: task-ref room-ref assigned-by-ref message-ref \"body\" status limit-time limit-type deadline-state [deadline-jst]\n200 42 7 100 \"\" \"\" unknown unknown unknown\n"},
+		{chatwork.TaskRoomTasksList, "room-tasks count=1 limit=100 complete=false\nexternal-text=untrusted escaped\nschema: task-ref room-ref account-ref message-ref \"body\" status limit-time limit-type deadline-state [deadline-jst]\n200 42 7 100 \"\" \"\" unknown unknown unknown\n"},
 		{chatwork.TaskFilesList, "files count=1 limit=100 complete=false\nexternal-text=untrusted escaped\nschema: file-ref room-ref account-ref message-ref \"name\" size\n300 42 7 100 \"\" 0\n"},
 		{chatwork.TaskContactRequestsList, "contact-requests count=1 limit=100 complete=false\nexternal-text=untrusted escaped\nschema: request-ref account-ref \"name\" [\"message\"]\n500 7 \"Synthetic Account\"\n"},
 	}
@@ -1140,7 +1140,7 @@ func TestRenderCollectionChangeKeepsSingleRecordOutputs(t *testing.T) {
 		want string
 	}{
 		{chatwork.TaskRoomsShow, `room room-ref=42 name=untrusted:"Synthetic Room" type="" role="" unread=0 mentions=0 tasks=0` + "\n"},
-		{chatwork.TaskRoomTasksShow, `room-task task-ref=200 room-ref=42 account-ref=7 message-ref=100 body=untrusted:"" status="" limit-time=0` + "\n"},
+		{chatwork.TaskRoomTasksShow, `room-task task-ref=200 room-ref=42 account-ref=7 message-ref=100 body=untrusted:"" status="" limit-time=unknown limit-type=unknown deadline-state=unknown` + "\n"},
 		{chatwork.TaskFilesShow, `file file-ref=300 room-ref=42 account-ref=7 message-ref=100 name=untrusted:"" size=0` + "\n"},
 	}
 	for _, test := range tests {

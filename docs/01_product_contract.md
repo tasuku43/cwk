@@ -274,11 +274,25 @@ escaped` and one fixed schema before their provider-order records:
 contacts: account-ref room-ref "name" [organization]
 rooms: room-ref "name" type role unread mentions tasks
 members: account-ref "name" role
-personal-tasks: task-ref room-ref assigned-by-ref message-ref "body" status
-room-tasks: task-ref room-ref account-ref message-ref "body" status limit-time
+personal-tasks: task-ref room-ref assigned-by-ref message-ref "body" status limit-time limit-type deadline-state [deadline-jst]
+room-tasks: task-ref room-ref account-ref message-ref "body" status limit-time limit-type deadline-state [deadline-jst]
 files: file-ref room-ref account-ref message-ref "name" size
 contact-requests: request-ref account-ref "name" ["message"]
 ```
+
+Task deadline seconds and type preserve independent provider field presence:
+`limit-time` is the exact integer or `unknown`; `limit-type` is `none`, `date`,
+`time`, or `unknown` when absent or unsupported. `deadline-state=none` requires
+explicit zero seconds and explicit `none`; `date` or `time` requires its exact
+type and a positive second within the fixed-JST four-digit year range;
+`unavailable` is a positive out-of-range second with known `date`/`time`;
+all other combinations are `unknown`. The final `deadline-jst` exists only for
+`date` and `time`, with `YYYY-MM-DD` or whole-second RFC3339 `+09:00`
+respectively. Room-task show uses equivalent labeled fields. JST is cwk's
+display convention, not a claim about the provider's date-only timezone.
+Preserving the existing reference positions and room `limit-time` position,
+this is an explicit pre-1.0 compatibility change: consumers must accept new
+suffixes and `unknown` for previously indistinguishable missing seconds.
 
 The schema line is presentation metadata, not a semantic record. Required
 positions never shift. Contact organization is an optional final labeled

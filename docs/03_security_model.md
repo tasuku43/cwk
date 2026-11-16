@@ -550,6 +550,8 @@ become proof that this particular invocation succeeded.
 
 Machine-readable policy belongs in `.harness/project.json` or a project-specific typed manifest and is checked by `tools/repoguard` or a dedicated contract test.
 
+Task deadline fields remain untrusted provider data: missing, unsupported, negative, contradictory or unrepresentable values must not be promoted to a proven absence or fabricated date. JSON type violations use the existing malformed-response boundary.
+
 ## Output and terminal safety
 
 Trusted CLI-authored human prose is Japanese. This does not relax structural

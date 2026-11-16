@@ -85,6 +85,8 @@ zero. Zero, one, and multiple candidates remain distinguishable. A companion
 negative probe proves that a name, leading-zero decimal, `rid...`,
 `chatwork-room:...`, and browser URL all fail at the action boundary.
 
+Synthetic task-deadline tests cover personal-task list, room-task list and room-task show, explicit no deadline, date-only, time, absent/null, unsupported or contradictory data and out-of-range values. Each projection exposes the declared seconds, type, state and applicable fixed-JST date or time without an additional provider call or external date conversion. This is fixture evidence; an actual agent run must be recorded separately.
+
 The room-task deadline scenario begins with a user-provided deadline carrying
 an explicit timezone. The agent uses the single exact `room-tasks create` help
 view and passes a strict whole-second RFC3339 value through `--limit`; it does

@@ -108,7 +108,7 @@ func TestChatworkAdapterContractBindsEveryTypedTask(t *testing.T) {
 
 func TestChatworkCorrectnessCriticalCatalogFields(t *testing.T) {
 	want := map[string][]string{
-		"personal-tasks list":     {"task_ref", "room_ref", "assigned_by_ref", "message_ref", "body", "status", "limit", "complete"},
+		"personal-tasks list":     {"task_ref", "room_ref", "assigned_by_ref", "message_ref", "body", "status", "limit_time", "limit_type", "deadline_state", "deadline_jst", "limit", "complete"},
 		"contacts list":           {"account_ref", "room_ref", "name", "organization", "complete"},
 		"rooms list":              {"query", "source_count", "candidate_count", "room_ref", "name", "type", "role", "unread", "mentions", "tasks", "complete"},
 		"members find":            {"query", "source_count", "candidate_count", "account_ref", "name", "role", "complete"},
@@ -119,7 +119,7 @@ func TestChatworkCorrectnessCriticalCatalogFields(t *testing.T) {
 		"messages send":           {"message_ref", "room_ref"},
 		"messages reconcile-send": {"room_ref", "account_ref", "candidate_status", "outcome", "candidate_count", "source_count", "source_limit", "complete", "access_limitation", "uncertainty", "candidate_message_ref", "sender_ref", "sender_name", "send_time"},
 		"room-tasks create":       {"task_ref", "room_ref"},
-		"room-tasks list":         {"task_ref", "room_ref", "account_ref", "message_ref", "body", "status", "limit_time", "limit", "complete"},
+		"room-tasks list":         {"task_ref", "room_ref", "account_ref", "message_ref", "body", "status", "limit_time", "limit_type", "deadline_state", "deadline_jst", "limit", "complete"},
 		"files list":              {"file_ref", "room_ref", "account_ref", "message_ref", "name", "size", "limit", "complete"},
 		"files upload":            {"file_ref", "room_ref"},
 		"messages mark-read":      {"unread", "mentions"},

@@ -46,7 +46,7 @@ func chatworkCommandSpecs() []CommandSpec {
 		chatworkRead("personal-tasks list", "認証済みアカウントに割り当てられた最大100件のタスクを一覧表示する", "[--assigned-by <account-ref>] [--status open|done]", RoleDiscover,
 			"chatwork.personal-tasks.inspect", "個人タスクを最大100件、ルームや担当者などの参照と共に一覧表示する",
 			[]CommandInput{refFlag("--assigned-by", false, account, "割り当て元を一つの完全一致アカウント参照で絞り込みます。"), enumFlag("--status", false, "タスクのステータスで絞り込みます。", "open", "done")},
-			fields(refField("task_ref", task, "1番目にある正規のタスク参照。"), refField("room_ref", room, "2番目にある正規のルーム参照。"), refField("assigned_by_ref", account, "3番目にある正規の割り当て元アカウント参照。"), refField("message_ref", message, "4番目にある正規のタスクメッセージ参照。"), textField("body", "5番目にある、ターミナルで安全な引用済みタスク本文。"), textField("status", "6番目にあるタスクのステータス。"), limitField(), completeField()), chatwork.TaskPersonalTasksList),
+			append(fields(refField("task_ref", task, "1番目にある正規のタスク参照。"), refField("room_ref", room, "2番目にある正規のルーム参照。"), refField("assigned_by_ref", account, "3番目にある正規の割り当て元アカウント参照。"), refField("message_ref", message, "4番目にある正規のタスクメッセージ参照。"), textField("body", "5番目にある、ターミナルで安全な引用済みタスク本文。"), textField("status", "6番目にあるタスクのステータス。")), append(taskDeadlineFields(), limitField(), completeField())...), chatwork.TaskPersonalTasksList),
 		chatworkRead("contacts list", "Chatworkコンタクトを検索する", "", RoleDiscover,
 			"chatwork.contacts.discover", "コンタクトをアカウントとダイレクトチャットの参照と共に一覧表示する",
 			nil, fields(refField("account_ref", account, "1番目にある正規のコンタクトアカウント参照。"), refField("room_ref", room, "2番目にある正規のダイレクトチャット参照。"), textField("name", "3番目にある、ターミナルで安全な引用済みコンタクト表示名。"), textField("organization", "空でない組織名または部署情報がある場合に末尾へ付く任意項目。"), completeField()), chatwork.TaskContactsList),
@@ -659,6 +659,14 @@ func messageSendReconciliationFields(room, message, account string) []OutputFiel
 		integerField("send_time", "候補メッセージのUnix送信時刻。"),
 	)
 }
+func taskDeadlineFields() []OutputField {
+	return fields(
+		textField("limit_time", "期限のUnix秒整数、または値が欠ける場合はunknown。"),
+		textField("limit_type", "期限の種類none・date・time、または不明な場合はunknown。"),
+		textField("deadline_state", "期限の状態none・date・time・unknown・unavailable。"),
+		textField("deadline_jst", "dateまたはtimeのときだけ表示する日本時間の日付または日時。既存JST表示と同じ4桁年範囲です。"),
+	)
+}
 func taskFields(room, task, account, message string, collection bool) []OutputField {
 	taskDescription := "正規のタスク参照。"
 	roomDescription := "親ルームの正規参照。"
@@ -672,7 +680,7 @@ func taskFields(room, task, account, message string, collection bool) []OutputFi
 		messageDescription = "4番目にあるタスクメッセージの正規参照。"
 		bodyDescription = "5番目にある、ターミナルで安全な引用済みタスク本文。"
 	}
-	result := fields(refField("task_ref", task, taskDescription), refField("room_ref", room, roomDescription), refField("account_ref", account, accountDescription), refField("message_ref", message, messageDescription), textField("body", bodyDescription), textField("status", "タスクの完了ステータス。"), integerField("limit_time", "Unix期限。期限なしの場合は0。"))
+	result := append(fields(refField("task_ref", task, taskDescription), refField("room_ref", room, roomDescription), refField("account_ref", account, accountDescription), refField("message_ref", message, messageDescription), textField("body", bodyDescription), textField("status", "タスクの完了ステータス。")), taskDeadlineFields()...)
 	if collection {
 		result = append(result, limitField(), completeField())
 	}

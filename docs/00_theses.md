@@ -419,6 +419,12 @@ then emits one terminal-safe provider-order record per item. Canonical
 references remain literal reusable positions, and optional terminal suffixes
 never shift required positions. Only the message projection uses aliases.
 
+Task results expose the provider's deadline seconds and precision directly,
+with an explicit uncertainty state and a fixed-JST reading when supported.
+Unknown or inconsistent values must never be presented as an absent deadline.
+The deadline fields are catalog-declared task facts, not inferred relations or
+an invitation to add undeclared provider fields.
+
 ### Optimization objectives
 
 Among eligible candidates, prefer the Pareto frontier across:

@@ -875,9 +875,9 @@ type WorkTask struct {
 	AssignedBy Account
 	Message    Reference
 	Body       string
-	LimitTime  int64
+	LimitTime  *int64
 	Status     string
-	LimitType  string
+	LimitType  *string
 }
 
 type File struct {

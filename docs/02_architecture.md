@@ -25,6 +25,8 @@ rejoins the same exact-revision Formula audit and fresh App-token tap publisher.
 Neither path imports release policy into `internal/` packages or allows Formula
 recovery to mutate published assets.
 
+The task deadline result carries independently optional provider seconds and type into the application/domain boundary. The presenter projects only their declared typed state and a fixed-JST representation; it performs no additional provider call.
+
 ## Layer responsibilities
 
 ### Domain

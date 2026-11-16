@@ -252,6 +252,12 @@ cwk files show --room <room-id> --file <file-ref>
 cwk room-tasks show --room <room-id> --task <task-ref>
 ```
 
+タスク一覧と詳細では、期限の Unix 秒と種類を表示します。`deadline-state` は
+`none`、`date`、`time`、`unknown`、`unavailable` のいずれかです。有効な期限だけ
+`deadline-jst` を併記し、日付のみの期限は日付、時刻付きの期限は `+09:00` の
+日時で表します。`unknown` は期限なしの証明ではありません。日付変換は cwk の
+日本時間表示であり、Chatwork 内部のタイムゾーンを断定するものではありません。
+
 `messages list --help` には、そのコマンドに関係する短い例を最大2件表示します。
 
 長文やChatwork記法を含む本文は、シェル展開を避けてファイルまたは標準入力から

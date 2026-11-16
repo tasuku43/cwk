@@ -86,9 +86,9 @@ type taskDTO struct {
 	AssignedByAccount accountDTO `json:"assigned_by_account"`
 	MessageID         wireID     `json:"message_id"`
 	Body              string     `json:"body"`
-	LimitTime         int64      `json:"limit_time"`
+	LimitTime         *int64     `json:"limit_time"`
 	Status            string     `json:"status"`
-	LimitType         string     `json:"limit_type"`
+	LimitType         *string    `json:"limit_type"`
 }
 
 type fileDTO struct {

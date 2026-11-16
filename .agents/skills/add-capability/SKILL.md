@@ -683,6 +683,10 @@ Add the smallest set that proves the capability:
 - reviewed collection tests for schema/trust on empty results, provider order,
   one physical line per item, hostile quoted text, stable required positions,
   final optional suffixes, and the `files list` to `files show` round trip;
+- for task deadline reads, preserve independent provider seconds/type presence,
+  distinguish explicit `none` from unknown and unavailable, render only valid
+  date/time deadlines in fixed JST, and keep catalog schemas, canonical ref
+  positions, compatibility and synthetic negative fixtures aligned;
 - for `room-tasks create --limit`, preserve the existing positive Unix-seconds
   input and accept only strict whole-second RFC3339 with explicit `Z` or a
   numeric `±HH:MM` zone as the additive alternative. Convert once in CLI to
