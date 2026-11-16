@@ -281,6 +281,7 @@ The test suite has complementary levels:
   state reports `state=unconfigured source=missing` with zero enabled paths.
 Command-selection diagnostics test directly observed owned-directory and preference-file links through load, save, dispatch and doctor, with stable structured faults, actionable path-free recovery, static-help availability, zero downstream provider calls, and unchanged links. Tests also retain generic classification for ambiguous unsafe conditions and configuration-home alias behavior.
 
+- Message update-time tests exercise absent, null, zero, negative, valid positive and invalid wire types, list/show/reply/around/fetched message routes, bounded output, fixed positions and reference round trips. A missing optional field must never mean an asserted unchanged message.
 - Config success-output tests fix the two-line natural-Japanese
   enabled/disabled/change transcript, require cleanup prose only for a nonzero
   stale-plus-legacy count, and reject internal key/value labels or a fingerprint

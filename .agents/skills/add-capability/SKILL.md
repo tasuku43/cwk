@@ -640,6 +640,8 @@ external API capability.
 
 For command-selection storage, classify only directly observed owned-directory or preference-file symlinks with their distinct path-free faults and doctor reasons. Preserve generic unsafe outcomes for ambiguous failures, allowed configuration-home aliases, non-destructive recovery, and static help fallback.
 
+For message update timestamps, project positive provider seconds as optional `update-time` on every message-bearing route. Omission for zero, absent, null, or negative values is inconclusive; do not infer edit history or move canonical positions.
+
 ## 6. Test at each boundary
 
 Add the smallest set that proves the capability:

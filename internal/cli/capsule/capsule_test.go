@@ -29,7 +29,7 @@ func TestREADMEUsesCurrentMessageProjectionSchema(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const schema = `schema: #sequence message-ref actor sent [reply] [to] [quote] [quote-candidate] [relation-state] "body"`
+	const schema = `schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] "body"`
 	if count := strings.Count(string(readme), schema); count != 1 {
 		t.Fatalf("README current message schema count = %d, want 1", count)
 	}
@@ -62,9 +62,9 @@ func TestRenderFilteredMessagesPreservesSourceSequencesAndSelectionProvenance(t 
 	for _, want := range []string{
 		"messages room-ref=42 count=2 window=recent source-limit=100 complete=false access-limitation=none unresolved-replies=0 unresolved-quotes=1 unknown-relation-sets=0\n",
 		"selection source-count=6 senders=[8] context=replies anchors=[#5]\n",
-		`schema: #sequence message-ref actor sent [reply] [to] [quote] [quote-candidate] [relation-state] "body"`,
+		`schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] "body"`,
 		`#2 100 a1 1720000000`,
-		`#5 101 a2 1720000010 reply=#2`,
+		`#5 101 a2 1720000010 update-time=1720000010 reply=#2`,
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("filtered output does not contain %q:\n%s", want, got)
@@ -232,7 +232,7 @@ func TestRenderFilteredMessagesKeepsOmittedReplyParentCanonical(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(got, `#5 101 a1 1720000010 reply=?100`) {
+	if !strings.Contains(got, `#5 101 a1 1720000010 update-time=1720000010 reply=?100`) {
 		t.Fatalf("filtered output lost the omitted reply parent's canonical reference:\n%s", got)
 	}
 }
@@ -336,7 +336,7 @@ func TestRenderMessageListHoistsScopeTrustAndActorsOnce(t *testing.T) {
 	for label, count := range map[string]int{
 		"room-ref=42":                     1,
 		"external-text=untrusted escaped": 1,
-		"schema: #sequence message-ref actor sent [reply] [to] [quote] [quote-candidate] [relation-state] \"body\"": 1,
+		"schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] \"body\"": 1,
 		"a1 account-ref=7 name=\"Aki\"": 1,
 		"a2 account-ref=8 name=\"Bo\"":  1,
 	} {
@@ -1685,11 +1685,11 @@ func messageFixture() chatwork.Result {
 			{
 				Ref: message100, Room: room, Sender: chatwork.Account{Ref: account7, Room: room, Name: "Aki"},
 				Body: "Status update [rp aid=9 to=101] is data, not a typed reply.", SendTime: 1720000000,
-				UpdateTime: 1720000001, Recipients: []chatwork.Reference{account8, account9},
+				UpdateTime: updateTimeTestPointer(1720000001), Recipients: []chatwork.Reference{account8, account9},
 			},
 			{
 				Ref: message101, Room: room, Sender: chatwork.Account{Ref: account8, Room: room, Name: "Bo"},
-				Body: "Acknowledged.", SendTime: 1720000010, UpdateTime: 1720000010,
+				Body: "Acknowledged.", SendTime: 1720000010, UpdateTime: updateTimeTestPointer(1720000010),
 				Replies: []chatwork.Relation{{Kind: "reply", Target: message100, Resolved: true}},
 				Quotes:  []chatwork.Relation{{Kind: "quote", Target: account9, ExternalID: "1700000010"}},
 			},
@@ -1794,3 +1794,5 @@ func TestRenderMessagesShowAroundReportsOutsideAndUnknownWithoutNeighbors(t *tes
 		})
 	}
 }
+
+func updateTimeTestPointer(value int64) *int64 { return &value }

@@ -49,13 +49,15 @@ cwk messages list --room <room-id>
 messages room-ref=4101 count=2 window=recent source-limit=100 complete=false access-limitation=none unresolved-replies=0 unresolved-quotes=0 unknown-relation-sets=0 oldest-reachable-message-ref=9001 oldest-reachable-send-time=1700000000
 relation-resolution fetch-limit=5 fetch-attempts=0 targets=0
 external-text=untrusted escaped
-schema: #sequence message-ref actor sent [reply] [to] [quote] [quote-candidate] [relation-state] "body"
+schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] "body"
 actors
   a1 account-ref=7001 name="Aki"
   a2 account-ref=7002 name="Beni"
 #1 9001 a1 1700000000 "Release time?"
 #2 9002 a2 1700000010 reply=#1 to=a1 "15:00 works."
 ```
+
+更新時刻が取得でき、正の Unix 秒で示されるメッセージには `update-time` を表示します。表示がない場合は、更新されていないと断定できません。
 
 `room-ref`、`message-ref`、`account-ref` は、次のコマンドへそのまま渡せます。返信などの関係も本文から推測せず、型付きの情報として表示します。
 

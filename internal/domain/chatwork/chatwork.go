@@ -805,7 +805,7 @@ type Message struct {
 	Body          string
 	BodySegments  *MessageBodySegments
 	SendTime      int64
-	UpdateTime    int64
+	UpdateTime    *int64
 	RelationState MessageRelationState
 	Recipients    []Reference
 	Replies       []Relation

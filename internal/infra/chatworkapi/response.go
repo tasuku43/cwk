@@ -76,7 +76,7 @@ type messageDTO struct {
 	Account    accountDTO `json:"account"`
 	Body       string     `json:"body"`
 	SendTime   int64      `json:"send_time"`
-	UpdateTime int64      `json:"update_time"`
+	UpdateTime *int64     `json:"update_time"`
 }
 
 type taskDTO struct {

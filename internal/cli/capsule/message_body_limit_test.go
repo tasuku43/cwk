@@ -122,7 +122,7 @@ func TestRenderMessageBodyLimitLeavesTypedRelationsCompletenessAndDefaultBytesAl
 		" complete=false ",
 		"candidate-count=1",
 		"contains=[\"needle\"] context=replies anchors=[#1]",
-		"#2 101 a2 1720000010 reply=#1",
+		"#2 101 a2 1720000010 update-time=1720000010 reply=#1",
 		fmt.Sprintf("body-truncated=true original-body-bytes=%d", originalBytes),
 	} {
 		if !strings.Contains(got, want) {

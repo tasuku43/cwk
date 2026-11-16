@@ -377,6 +377,7 @@ func renderMessages(output *strings.Builder, room chatwork.Reference, messages [
 	for index, message := range messages {
 		fmt.Fprintf(output, "#%d %s %s %d", sequences[index], ref(message.Ref), actorByRef[message.Sender.Ref.Value], message.SendTime)
 		appendSendTimeJST(output, message.SendTime, includeSendTimeJST)
+		appendUpdateTime(output, message.UpdateTime)
 		if len(message.Replies) > 0 {
 			values := make([]string, 0, len(message.Replies))
 			for _, reply := range message.Replies {
@@ -730,6 +731,7 @@ func renderMessageLineWithOptions(output *strings.Builder, prefix string, messag
 			prefix, ref(message.Ref), ref(message.Room), ref(message.Sender.Ref), quoted(message.Sender.Name),
 			message.SendTime)
 		appendSendTimeJST(output, message.SendTime, includeSendTimeJST)
+		appendUpdateTime(output, message.UpdateTime)
 		output.WriteString(" relation-state=unknown")
 		if bodyTruncated {
 			fmt.Fprintf(output, " body-truncated=true original-body-bytes=%d", originalBodyBytes)
@@ -741,6 +743,7 @@ func renderMessageLineWithOptions(output *strings.Builder, prefix string, messag
 		prefix, ref(message.Ref), ref(message.Room), ref(message.Sender.Ref), quoted(message.Sender.Name),
 		message.SendTime)
 	appendSendTimeJST(output, message.SendTime, includeSendTimeJST)
+	appendUpdateTime(output, message.UpdateTime)
 	fmt.Fprintf(output, " relations=%s", relations(message))
 	if len(message.QuoteMatches) > 0 {
 		fmt.Fprintf(output, " quote-candidate=%s", quoteCandidates(message.QuoteMatches))
