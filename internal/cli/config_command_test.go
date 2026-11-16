@@ -692,15 +692,26 @@ func TestUnsafeProfileKeepsAlwaysOnDiagnosticsAvailableAndRefusesSelector(t *tes
 	if code := runCLI(h.command, []string{"config"}); code != ExitUnavailable {
 		t.Fatalf("unsafe config exit=%d stdout=%q stderr=%q", code, h.stdout.String(), h.stderr.String())
 	}
-	if h.terminal.opens != 0 || !strings.Contains(h.stderr.String(), "code: command_selection_unsafe") || !strings.Contains(h.stderr.String(), "cwk doctor") {
+	if h.terminal.opens != 0 || !strings.Contains(h.stderr.String(), "code: command_selection_file_symlink") || !strings.Contains(h.stderr.String(), "cwk doctor") {
 		t.Fatalf("unsafe storage entered selector: opens=%d stderr=%q", h.terminal.opens, h.stderr.String())
 	}
 	h.reset(strings.NewReader(""))
 	if code := runCLI(h.command, []string{"doctor"}); code != ExitRejected {
 		t.Fatalf("unsafe doctor exit=%d stdout=%q stderr=%q", code, h.stdout.String(), h.stderr.String())
 	}
-	if !strings.Contains(h.stdout.String(), "command-selection\tfail\tstate=unsafe") {
+	if !strings.Contains(h.stdout.String(), "reason=file-symlink") || !strings.Contains(h.stderr.String(), "diagnostic_file_symlink") || !strings.Contains(h.stderr.String(), commandSelectionFileSymlinkRecoveryReason) {
 		t.Fatalf("doctor lacks safe storage state:\n%s", h.stdout.String())
+	}
+	h.reset(strings.NewReader(""))
+	if code := runCLI(h.command, []string{"doctor", "--format", "json"}); code != ExitRejected {
+		t.Fatalf("doctor JSON exit=%d stderr=%q", code, h.stderr.String())
+	}
+	if !strings.Contains(h.stdout.String(), "reason=file-symlink") || !strings.Contains(h.stderr.String(), "diagnostic_file_symlink") || strings.Contains(h.stdout.String()+h.stderr.String(), h.base) {
+		t.Fatalf("doctor JSON diagnosis or path leak: stdout=%q stderr=%q", h.stdout.String(), h.stderr.String())
+	}
+	h.reset(strings.NewReader(""))
+	if code := runCLI(h.command, []string{"rooms", "list"}); code != ExitUnavailable || !strings.Contains(h.stderr.String(), "command_selection_file_symlink") || strings.Contains(h.stderr.String(), h.base) {
+		t.Fatalf("file symlink dispatch exit=%d stderr=%q", code, h.stderr.String())
 	}
 	contents, err := os.ReadFile(target)
 	if err != nil || string(contents) != "{}\n" {
@@ -734,23 +745,20 @@ func TestUnsafeOwnedDirectoryRejectsConfigAndChatworkBeforeSideEffects(t *testin
 	}
 	var declared *CommandError
 	for index := range config.Agent.Errors {
-		if config.Agent.Errors[index].Code == "command_selection_unsafe" {
+		if config.Agent.Errors[index].Code == "command_selection_directory_symlink" {
 			declared = &config.Agent.Errors[index]
 			break
 		}
 	}
-	if declared == nil || len(declared.NextActions) != 1 || declared.NextActions[0].Command != "doctor" || declared.NextActions[0].Reason != commandSelectionUnsafeRecoveryReason {
+	if declared == nil || len(declared.NextActions) != 1 || declared.NextActions[0].Command != "doctor" || declared.NextActions[0].Reason != commandSelectionDirectorySymlinkRecoveryReason {
 		t.Fatalf("unsafe selection recovery contract = %+v", declared)
 	}
 
 	if code := runCLI(h.command, []string{"config"}); code != ExitUnavailable {
 		t.Fatalf("unsafe config exit=%d stdout=%q stderr=%q", code, h.stdout.String(), h.stderr.String())
 	}
-	if h.terminal.opens != 0 || !strings.Contains(h.stderr.String(), "next_action: cwk doctor — "+commandSelectionUnsafeRecoveryReason) {
+	if h.terminal.opens != 0 || !strings.Contains(h.stderr.String(), "next_action: cwk doctor — "+commandSelectionDirectorySymlinkRecoveryReason) {
 		t.Fatalf("unsafe config entered selector or omitted scoped recovery: opens=%d stderr=%q", h.terminal.opens, h.stderr.String())
-	}
-	if strings.Contains(commandSelectionUnsafeRecoveryReason, "シンボリックリンクが検出") || !strings.Contains(commandSelectionUnsafeRecoveryReason, "可能性") {
-		t.Fatalf("unsafe guidance claims a specific detection: %q", commandSelectionUnsafeRecoveryReason)
 	}
 
 	h.reset(strings.NewReader(""))
@@ -758,8 +766,8 @@ func TestUnsafeOwnedDirectoryRejectsConfigAndChatworkBeforeSideEffects(t *testin
 		t.Fatalf("unsafe Chatwork invocation exit=%d stdout=%q stderr=%q", code, h.stdout.String(), h.stderr.String())
 	}
 	if h.stdout.Len() != 0 || factoryCalls != 0 || h.terminal.opens != 0 ||
-		!strings.Contains(h.stderr.String(), "code: command_selection_unsafe") ||
-		!strings.Contains(h.stderr.String(), "next_action: cwk doctor — "+commandSelectionUnsafeRecoveryReason) {
+		!strings.Contains(h.stderr.String(), "code: command_selection_directory_symlink") ||
+		!strings.Contains(h.stderr.String(), "next_action: cwk doctor — "+commandSelectionDirectorySymlinkRecoveryReason) {
 		t.Fatalf("unsafe Chatwork invocation crossed a boundary or omitted recovery: stdout=%q stderr=%q factory_calls=%d terminal_opens=%d", h.stdout.String(), h.stderr.String(), factoryCalls, h.terminal.opens)
 	}
 
@@ -767,8 +775,15 @@ func TestUnsafeOwnedDirectoryRejectsConfigAndChatworkBeforeSideEffects(t *testin
 	if code := runCLI(h.command, []string{"doctor"}); code != ExitRejected {
 		t.Fatalf("unsafe doctor exit=%d stdout=%q stderr=%q", code, h.stdout.String(), h.stderr.String())
 	}
-	if !strings.Contains(h.stdout.String(), "command-selection\tfail\tstate=unsafe") {
+	if !strings.Contains(h.stdout.String(), "reason=directory-symlink") || !strings.Contains(h.stderr.String(), "diagnostic_directory_symlink") || !strings.Contains(h.stderr.String(), commandSelectionDirectorySymlinkRecoveryReason) {
 		t.Fatalf("doctor lacks unsafe storage state:\n%s", h.stdout.String())
+	}
+	h.reset(strings.NewReader(""))
+	if code := runCLI(h.command, []string{"doctor", "--format", "json"}); code != ExitRejected {
+		t.Fatalf("doctor JSON exit=%d stderr=%q", code, h.stderr.String())
+	}
+	if !strings.Contains(h.stdout.String(), "reason=directory-symlink") || !strings.Contains(h.stderr.String(), "diagnostic_directory_symlink") || strings.Contains(h.stdout.String()+h.stderr.String(), h.base) || strings.Contains(h.stdout.String()+h.stderr.String(), target) {
+		t.Fatalf("doctor JSON diagnosis or path leak: stdout=%q stderr=%q", h.stdout.String(), h.stderr.String())
 	}
 	after, err := os.ReadFile(targetConfig)
 	if err != nil || string(after) != string(before) {

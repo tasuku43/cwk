@@ -410,6 +410,8 @@ Complete-catalog static help is the sole read-only fallback: root and namespace
 output identifies that state and points to `doctor`, exact help exposes only its
 bounded invocation facts, and no fallback path dispatches a Chatwork task.
 
+A direct no-follow metadata observation of a symbolic link at the owned directory or preference file receives a distinct path-free fault. Neither directly observed owned-directory nor preference-file link is followed or modified by diagnosis, and guidance asks the user to preserve data before restoring a safe regular directory or file. Ambiguous failures and detected identity mismatches do not assert a symlink cause. The existing path-open and same-file check cannot detect every concurrent substitution: a link substituted after inspection to the same object can pass that check. This local-user boundary is not an adversarial OS security boundary. Configuration-home aliases retain their existing resolve-once policy.
+
 Terminal control is also phase-bounded. The infrastructure-only
 `golang.org/x/term` adapter requires interactive stdin and stdout, owns raw
 mode, alternate-screen entry, size lookup, and idempotent restoration, and

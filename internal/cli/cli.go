@@ -376,6 +376,10 @@ func commandSelectionDispatchFault(err error) error {
 		switch public.Code {
 		case "command_selection_invalid":
 			next = fault.NextAction{Command: "config", Reason: "無効なコマンド選択を明示的に置き換えてください。"}
+		case "command_selection_directory_symlink":
+			next = fault.NextAction{Command: "doctor", Reason: commandSelectionDirectorySymlinkRecoveryReason}
+		case "command_selection_file_symlink":
+			next = fault.NextAction{Command: "doctor", Reason: commandSelectionFileSymlinkRecoveryReason}
 		case "command_selection_unsafe":
 			next = fault.NextAction{Command: "doctor", Reason: commandSelectionUnsafeRecoveryReason}
 		case "command_selection_unavailable":
@@ -400,7 +404,7 @@ func commandSelectionHelpFallbackAllowed(err error) bool {
 	switch public.Code {
 	case "command_selection_invalid":
 		return public.Kind == fault.KindInvalidInput
-	case "command_selection_unsafe", "command_selection_unavailable":
+	case "command_selection_unsafe", "command_selection_unavailable", "command_selection_directory_symlink", "command_selection_file_symlink":
 		return public.Kind == fault.KindUnavailable
 	default:
 		return false

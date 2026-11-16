@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/tasuku43/cwk/internal/domain/doctor"
 	"github.com/tasuku43/cwk/internal/domain/fault"
@@ -26,10 +27,16 @@ func runDoctor(ctx context.Context, c *CLI, command CommandSpec, intent operatio
 	if err != nil {
 		return c.fail(ctx, err)
 	}
+	selectionReason := ""
 	if check, present, err := c.commandSelectionDoctorCheck(ctx); err != nil {
 		return c.fail(ctx, err)
 	} else if present {
 		report.Checks = append(report.Checks, check)
+		if strings.HasSuffix(check.Detail, " reason=directory-symlink") {
+			selectionReason = "diagnostic_directory_symlink"
+		} else if strings.HasSuffix(check.Detail, " reason=file-symlink") {
+			selectionReason = "diagnostic_file_symlink"
+		}
 		if err := report.Validate(); err != nil {
 			return c.fail(ctx, fault.Wrap(fault.KindInternal, "internal_error", "統合した診断レポートは無効です。", false, err))
 		}
@@ -45,6 +52,9 @@ func runDoctor(ctx context.Context, c *CLI, command CommandSpec, intent operatio
 		return code
 	}
 	if !report.Healthy() {
+		if selectionReason != "" {
+			return c.fail(ctx, fault.New(fault.KindRejected, selectionReason, "コマンド選択の保存先にシンボリックリンクが確認されました。", false))
+		}
 		return c.fail(ctx, fault.New(
 			fault.KindRejected,
 			"diagnostic_failed",

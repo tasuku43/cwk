@@ -6,9 +6,11 @@ import (
 )
 
 const (
-	commandSelectionCapability              = "cli.command-selection"
-	commandSelectionUncertainMessageGrammar = "コマンド選択の保存結果を確定できません。expected-source=saved candidate-fingerprint=<sha256:64-lowercase-hex>。"
-	commandSelectionUnsafeRecoveryReason    = "設定保存先の状態を確認してください。cwk管理ディレクトリや設定ファイルのシンボリックリンク・特殊なファイル、Unix権限（ディレクトリ700・ファイル600以外）、壊れたXDG_CONFIG_HOMEまたは~/.configの別名などが原因の可能性があります。競合など別の状態も同じエラーになるため、原因を断定せず、データを削除・移動せずに外部で安全な通常ファイル・ディレクトリへ修復してから診断してください。"
+	commandSelectionCapability                     = "cli.command-selection"
+	commandSelectionUncertainMessageGrammar        = "コマンド選択の保存結果を確定できません。expected-source=saved candidate-fingerprint=<sha256:64-lowercase-hex>。"
+	commandSelectionDirectorySymlinkRecoveryReason = "cwk管理ディレクトリがシンボリックリンクです。データを保全してから外部で安全な通常のディレクトリに修復し、診断を再実行してください。"
+	commandSelectionFileSymlinkRecoveryReason      = "コマンド選択の設定ファイルがシンボリックリンクです。データを保全してから外部で安全な通常のファイルに修復し、診断を再実行してください。"
+	commandSelectionUnsafeRecoveryReason           = "設定保存先の状態を確認してください。cwk管理ディレクトリや設定ファイルのシンボリックリンク・特殊なファイル、Unix権限（ディレクトリ700・ファイル600以外）、壊れたXDG_CONFIG_HOMEまたは~/.configの別名などが原因の可能性があります。競合など別の状態も同じエラーになるため、原因を断定せず、データを削除・移動せずに外部で安全な通常ファイル・ディレクトリへ修復してから診断してください。"
 )
 
 func commandSelectionUncertainMessage(fingerprint string) string {
@@ -50,6 +52,8 @@ func configCommandSpecs() []CommandSpec {
 				declaredCommandError(fault.KindInvalidInput, "invalid_arguments", false, "help config", "コマンド引数を付けずに選択画面を実行してください。"),
 				declaredCommandError(fault.KindInvalidInput, "command_selection_invalid", false, "config", "無効な保存済みコマンド選択を明示的に置き換えてください。"),
 				declaredCommandError(fault.KindUnavailable, "command_selection_unsafe", false, "doctor", commandSelectionUnsafeRecoveryReason),
+				declaredCommandError(fault.KindUnavailable, "command_selection_directory_symlink", false, "doctor", commandSelectionDirectorySymlinkRecoveryReason),
+				declaredCommandError(fault.KindUnavailable, "command_selection_file_symlink", false, "doctor", commandSelectionFileSymlinkRecoveryReason),
 				declaredCommandError(fault.KindUnavailable, "command_selection_unavailable", true, "doctor", "ユーザー設定ディレクトリへのアクセスを復旧し、ローカル診断結果を確認してください。"),
 				declaredCommandError(fault.KindUnavailable, "interactive_terminal_required", false, "help config", "対話可能な標準入力・標準出力ターミナルで選択画面を実行してください。"),
 				declaredCommandError(fault.KindInternal, "terminal_setup_failed", true, "config", "ターミナルを使用可能な状態に戻してから、選択画面を再試行してください。"),

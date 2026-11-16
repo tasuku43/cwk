@@ -184,13 +184,13 @@ func TestFileStoreRejectsUnsafeFilesystemObjects(t *testing.T) {
 		if !errors.Is(err, ErrUnsafe) || errors.Is(err, ErrInvalid) {
 			t.Fatalf("Load application symlink error = %v", err)
 		}
-		assertSafeConfigFault(t, err, fault.KindUnavailable, "command_selection_unsafe")
+		assertSafeConfigFault(t, err, fault.KindUnavailable, "command_selection_directory_symlink")
 
 		err = NewFileStoreAt(base).Save(context.Background(), commandselection.Profile{})
 		if !errors.Is(err, ErrUnsafe) || errors.Is(err, ErrInvalid) {
 			t.Fatalf("Save application symlink error = %v", err)
 		}
-		assertSafeConfigFault(t, err, fault.KindUnavailable, "command_selection_unsafe")
+		assertSafeConfigFault(t, err, fault.KindUnavailable, "command_selection_directory_symlink")
 		after, readErr := os.ReadFile(targetConfig)
 		if readErr != nil || string(after) != string(before) {
 			t.Fatalf("application symlink target changed: contents=%q err=%v", after, readErr)
@@ -209,11 +209,13 @@ func TestFileStoreRejectsUnsafeFilesystemObjects(t *testing.T) {
 		if err := os.Symlink(target, filepath.Join(app, configurationFile)); err != nil {
 			t.Fatal(err)
 		}
+		_, _, loadErr := NewFileStoreAt(base).Load(context.Background())
+		assertSafeConfigFault(t, loadErr, fault.KindUnavailable, "command_selection_file_symlink")
 		err := NewFileStoreAt(base).Save(context.Background(), commandselection.Profile{})
 		if !errors.Is(err, ErrUnsafe) || errors.Is(err, ErrInvalid) {
 			t.Fatalf("Save file symlink error = %v", err)
 		}
-		assertSafeConfigFault(t, err, fault.KindUnavailable, "command_selection_unsafe")
+		assertSafeConfigFault(t, err, fault.KindUnavailable, "command_selection_file_symlink")
 		contents, readErr := os.ReadFile(target)
 		if readErr != nil || string(contents) != "do not replace" {
 			t.Fatalf("symlink target changed: contents=%q err=%v", contents, readErr)

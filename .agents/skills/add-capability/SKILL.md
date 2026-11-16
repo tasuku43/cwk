@@ -638,6 +638,8 @@ external API capability.
 - Map provider failures once into stable `fault.Error` values. Never expose a
   raw response body or cause.
 
+For command-selection storage, classify only directly observed owned-directory or preference-file symlinks with their distinct path-free faults and doctor reasons. Preserve generic unsafe outcomes for ambiguous failures, allowed configuration-home aliases, non-destructive recovery, and static help fallback.
+
 ## 6. Test at each boundary
 
 Add the smallest set that proves the capability:

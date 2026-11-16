@@ -390,6 +390,8 @@ restoration failure therefore leaves the prior profile unchanged. A raw error
 after the save action begins is an uncertain mutation outcome; confirmed
 success is not overwritten by later cancellation.
 
+The command-selection adapter classifies only directly observed owned-directory and preference-file symlinks as distinct path-free structured faults. The CLI preserves those faults across dispatch and static-help fallback, and projects the corresponding optional doctor reason and recovery. Other observed errors and detected identity mismatches remain generic; no filesystem path or error text crosses this boundary. A same-object symlink substitution between metadata inspection and open can pass the existing identity check, so the diagnosis does not promise detection of every concurrent replacement.
+
 `doctor` supplies the required read-only reconciliation. Its normal diagnostic
 result is augmented with command-selection state, source, enabled/disabled and
 stale/legacy counts, plus a versioned SHA-256 fingerprint over the ordered

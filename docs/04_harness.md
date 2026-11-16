@@ -279,6 +279,8 @@ The test suite has complementary levels:
   error-message grammar, and runtime JSON/text fixtures must match it
   byte-for-byte around the fingerprint. Missing
   state reports `state=unconfigured source=missing` with zero enabled paths.
+Command-selection diagnostics test directly observed owned-directory and preference-file links through load, save, dispatch and doctor, with stable structured faults, actionable path-free recovery, static-help availability, zero downstream provider calls, and unchanged links. Tests also retain generic classification for ambiguous unsafe conditions and configuration-home alias behavior.
+
 - Config success-output tests fix the two-line natural-Japanese
   enabled/disabled/change transcript, require cleanup prose only for a nonzero
   stale-plus-legacy count, and reject internal key/value labels or a fingerprint

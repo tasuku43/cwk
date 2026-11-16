@@ -3,7 +3,7 @@
 - [x] Release v0.4.0 and verify GitHub Release, workflow, Formula PR and published archive checksums.
 - [x] Review this work plan with fresh Luna max agents and correct findings; commit it separately.
 - [x] Complete task deadline output (comparison #1) as one reviewed, tested commit.
-- [ ] Complete configuration diagnosis (#3) as one reviewed, tested commit.
+- [x] Complete configuration diagnosis (#3) as one reviewed, tested commit.
 - [ ] Complete message edit-time output (comparison #4) as one reviewed, tested commit.
 - [ ] Complete reference terminology and measure help bytes (original #15; comparison #5) as one reviewed, tested commit.
 - [ ] Assess mutation reconciliation (#4), recording evidence and committing any warranted change separately.

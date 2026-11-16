@@ -93,6 +93,9 @@ func (s *FileStore) Load(ctx context.Context) (commandselection.Profile, bool, e
 	if err != nil {
 		return commandselection.Profile{}, false, unavailable("configuration metadata")
 	}
+	if storedInfo.Mode()&os.ModeSymlink != 0 {
+		return commandselection.Profile{}, false, symlinkStorage("file")
+	}
 	if !validConfigurationFile(storedInfo) {
 		return commandselection.Profile{}, false, unsafeStorage("configuration file contract")
 	}
@@ -362,6 +365,9 @@ func inspectDirectory(path string, restricted bool) (fs.FileInfo, bool, error) {
 	if err != nil {
 		return nil, false, unavailable("configuration directory metadata")
 	}
+	if restricted && info.Mode()&os.ModeSymlink != 0 {
+		return nil, false, symlinkStorage("directory")
+	}
 	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
 		return nil, false, unsafeStorage("configuration directory contract")
 	}
@@ -434,6 +440,9 @@ func validateReplaceTarget(root *os.Root) error {
 	if err != nil {
 		return unavailable("configuration target metadata")
 	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return symlinkStorage("file")
+	}
 	if !validConfigurationFile(info) {
 		return unsafeStorage("configuration target contract")
 	}
@@ -478,6 +487,14 @@ func invalidWithCause(reason string, cause error) error {
 		false,
 		cause,
 	)
+}
+
+func symlinkStorage(kind string) error {
+	code, message := "command_selection_file_symlink", "コマンド選択の設定ファイルがシンボリックリンクです"
+	if kind == "directory" {
+		code, message = "command_selection_directory_symlink", "cwk管理ディレクトリがシンボリックリンクです"
+	}
+	return fault.Wrap(fault.KindUnavailable, code, message, false, ErrUnsafe)
 }
 
 func unsafeStorage(reason string) error {

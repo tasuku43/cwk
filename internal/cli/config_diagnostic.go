@@ -13,7 +13,7 @@ import (
 
 const (
 	commandSelectionFingerprintVersion  = "cwk-command-selection/v1"
-	commandSelectionDoctorDetailGrammar = "state=<valid|unconfigured|invalid|unsafe|unavailable> source=<missing|saved|unknown> enabled=<count|unknown> disabled=<count|unknown> stale=<count|unknown> legacy=<count|unknown> fingerprint=<sha256:64-lowercase-hex|unavailable>"
+	commandSelectionDoctorDetailGrammar = "state=<valid|unconfigured|invalid|unsafe|unavailable> source=<missing|saved|unknown> enabled=<count|unknown> disabled=<count|unknown> stale=<count|unknown> legacy=<count|unknown> fingerprint=<sha256:64-lowercase-hex|unavailable> [reason=<directory-symlink|file-symlink>]"
 )
 
 func (c *CLI) commandSelectionDoctorCheck(ctx context.Context) (doctor.Check, bool, error) {
@@ -26,12 +26,16 @@ func (c *CLI) commandSelectionDoctorCheck(ctx context.Context) (doctor.Check, bo
 		if !ok || public.Code == "operation_canceled" {
 			return doctor.Check{}, false, err
 		}
-		stateName, source := "unavailable", "unknown"
+		stateName, source, reason := "unavailable", "unknown", ""
 		switch public.Code {
 		case "command_selection_invalid":
 			stateName, source = "invalid", "saved"
 		case "command_selection_unsafe":
 			stateName = "unsafe"
+		case "command_selection_directory_symlink":
+			stateName, reason = "unsafe", " reason=directory-symlink"
+		case "command_selection_file_symlink":
+			stateName, reason = "unsafe", " reason=file-symlink"
 		case "command_selection_unavailable":
 			stateName = "unavailable"
 		default:
@@ -40,7 +44,7 @@ func (c *CLI) commandSelectionDoctorCheck(ctx context.Context) (doctor.Check, bo
 		return doctor.Check{
 			Name:   "command-selection",
 			Status: doctor.CheckStatusFail,
-			Detail: fmt.Sprintf("state=%s source=%s enabled=unknown disabled=unknown stale=unknown legacy=unknown fingerprint=unavailable", stateName, source),
+			Detail: fmt.Sprintf("state=%s source=%s enabled=unknown disabled=unknown stale=unknown legacy=unknown fingerprint=unavailable", stateName, source) + reason,
 		}, true, nil
 	}
 

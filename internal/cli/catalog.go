@@ -390,6 +390,8 @@ func DefaultCatalog() Catalog {
 				Errors: []CommandError{
 					declaredCommandError(fault.KindInvalidInput, "invalid_arguments", false, "help doctor", "コマンド引数を修正してください。"),
 					declaredCommandError(fault.KindRejected, "diagnostic_failed", false, "doctor", "失敗した診断を確認し、ローカルの前提条件を修正してください。"),
+					declaredCommandError(fault.KindRejected, "diagnostic_directory_symlink", false, "doctor", commandSelectionDirectorySymlinkRecoveryReason),
+					declaredCommandError(fault.KindRejected, "diagnostic_file_symlink", false, "doctor", commandSelectionFileSymlinkRecoveryReason),
 					declaredCommandError(fault.KindContract, "output_contract_exceeded", false, "doctor", "上限付き出力契約と診断アダプターを確認してください。"),
 					declaredCommandError(fault.KindContract, "output_encoding_failed", false, "doctor", "診断結果のJSON変換を修正してください。"),
 					declaredCommandError(fault.KindInternal, "internal_error", false, "doctor", "ローカル診断アダプターを調査してから再試行してください。"),

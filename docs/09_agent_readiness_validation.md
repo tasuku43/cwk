@@ -687,3 +687,5 @@ probing.
 ## Review record
 
 Record the natural-language outcome, discovery/task transcript, external-processing count, provider-call bounds, semantic answers, canonical references, recovery choices, per-run token/byte/latency measurements, agent/model versions, worktree/commit, failures, variance, benchmark defects, and the decision authority. Preserve candidate evidence when it loses or the experiment is inconclusive so later thesis revisions can distinguish format failure from model, fixture, prompt, oracle, or scoring drift.
+
+A synthetic owned-directory and preference-file symlink journey must each observe the corresponding non-retryable selection fault, use `doctor` without provider calls, read the matching unsafe reason and follow the non-destructive preserve-and-repair guidance before rerunning diagnosis. Do not alter a real user configuration or infer a link for generic unsafe conditions.
