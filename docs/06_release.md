@@ -15,7 +15,7 @@ Examples are `v1.2.3` and `v1.2.3-rc.1`. Stable tags may update stable package-m
 
 `go run ./tools/releaseversion <tag>` is the single validator used by local packaging and the release workflow. It implements SemVer 2.0 identifier rules, including rejection of leading zeroes in numeric prerelease identifiers. The repository release policy excludes SemVer build metadata even though the SemVer grammar permits it: tags with equal precedence must not identify different immutable artifact sets. Use a new patch or prerelease version instead.
 
-The binary reports the embedded version and commit as:
+An official release binary reports the embedded version and commit as:
 
 ```text
 cwk <version> (<commit>)
@@ -24,6 +24,8 @@ cwk <version> (<commit>)
 Release checks verify that the displayed values match the tag and source revision.
 
 `task build` is deliberately unversioned and retains the compiled `dev` default. It does not interpolate `git describe`, a tag name, or another repository-controlled string into a shell command. Only `scripts/package-release.sh` injects version and revision metadata, after the shared release-tag validator and full lowercase commit-SHA validation succeed.
+
+A binary installed from this exact Go module at a release-compatible module version without injected release metadata reports the bounded validated module version from Go build information (without its leading `v`); it does not invent a commit. A local build with `(devel)`, missing, replaced-main-module or wrong-module metadata, unsupported or malformed versions remains `dev`. Explicit injected version and commit always take precedence. This includes compatible pseudo-versions. The version fallback uses the same release-compatible version grammar and byte ceiling as the Chatwork User-Agent; it is not source provenance or a release signature. The published v0.4.0 binary predates this fallback.
 
 ## Go toolchain patch updates
 

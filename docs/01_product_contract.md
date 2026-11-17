@@ -47,6 +47,8 @@ Direct extraction of a declared field or canonical reference is allowed. Reconst
 
 ## Public runnable surface
 
+When no release version was injected, the local `version` command uses a validated release-compatible Go build version for this exact module, including compatible pseudo-versions; it shows no unverified commit. Local development and invalid or foreign module metadata remain `dev`. Explicit release metadata takes precedence.
+
 The complete public catalog exposes the local `help`, `doctor`, `version`, and
 interactive `config` utilities plus the task-oriented Chatwork workflows
 defined below. Public opaque-reference and output contracts are proven by the

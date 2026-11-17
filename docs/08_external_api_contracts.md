@@ -40,7 +40,7 @@ Infrastructure retains the token behind the exact ephemeral binding admitted
 by the application gate, resolves that binding immediately before I/O, and
 attaches the token only as `x-chatworktoken` to the fixed Chatwork API origin.
 Every request also carries `User-Agent: cwk/<version>`. The lazy CLI adapter
-factory passes its injected `Version` scalar to infrastructure, which accepts
+factory passes its selected `Version` scalar to infrastructure; when release metadata was not injected, only validated build information for the exact cwk module can supply it. Infrastructure accepts
 only `dev` or a release-compatible SemVer value without leading `v` or build
 metadata, bounded to 128 ASCII bytes, with numeric components and numeric
 prerelease identifiers following SemVer's no-leading-zero rule. Invalid values

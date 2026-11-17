@@ -25,7 +25,7 @@ func run() int {
 	defer stop()
 
 	command := cli.New(os.Stdin, os.Stdout, os.Stderr)
-	command.Version = version
+	command.Version = cli.ResolveVersion(version)
 	command.Commit = commit
 	return command.RunContext(ctx, os.Args[1:])
 }

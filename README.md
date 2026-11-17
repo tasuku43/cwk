@@ -14,6 +14,14 @@ brew install tasuku43/tap/cwk
 
 ビルド済みのアーカイブは [GitHub Releases](https://github.com/tasuku43/cwk/releases) から取得できます。
 
+Go が使える環境では、ソースからもインストールできます。Go の必要なバージョンはリポジトリの `go.mod` を参照してください。
+
+```sh
+go install github.com/tasuku43/cwk/cmd/cwk@latest
+```
+
+公開済みの v0.4.0 を `go install` した場合、`cwk version` は `dev` と表示されます。このリポジトリの以後の版では、同じモジュールの有効な版情報があればその版を表示し、コミットは表示しません。ローカル開発ビルドや版情報が無効な場合は `dev` です。
+
 ## クイックスタート
 
 最初に、この `cwk` から実行できるChatworkコマンドを選びます。

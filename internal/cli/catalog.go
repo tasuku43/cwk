@@ -446,7 +446,7 @@ func DefaultCatalog() Catalog {
 					Formats:       []OutputFormat{OutputFormatText},
 					DefaultFormat: OutputFormatText,
 					Fields: []OutputField{
-						{Name: "version", Type: OutputFieldTypeString, Description: "実行ファイルに埋め込まれたリリースバージョン。"},
+						{Name: "version", Type: OutputFieldTypeString, Description: "実行ファイルのバージョン（リリース情報または検証済みモジュール情報）。"},
 						{Name: "commit", Type: OutputFieldTypeString, Description: "実行ファイルに任意で埋め込まれたソースコミット。"},
 					},
 					Completeness: OutputCompletenessComplete,

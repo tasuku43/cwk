@@ -456,8 +456,7 @@ Every Chatwork HTTP request carries a bounded `User-Agent` value of the form
 `cwk/<version>`. Infrastructure accepts exactly `dev` or a release-compatible
 SemVer value without a leading `v` or build metadata, limited to 128 ASCII
 bytes. Numeric version components and numeric prerelease identifiers reject
-leading zeroes under SemVer rules. Invalid injected versions silently become
-`cwk/dev` and are never echoed. The value contains no PAT, account, or other
+leading zeroes under SemVer rules. If no version was injected, the CLI selects build information only after exact module-path, no main-module replacement, and the same bounded SemVer validation; that selected scalar is used for both version output and the infrastructure input. Valid pseudo-versions are accepted. Invalid injected or selected versions silently become `cwk/dev` in the header and are never echoed there. The value contains no PAT, account, or other
 credential data. The shared task execution path applies it to identity
 preflight, reads, mutations, and uploads while preserving the fixed destination
 and existing authentication and redirect policy.
