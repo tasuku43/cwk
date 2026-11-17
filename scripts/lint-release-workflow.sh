@@ -194,6 +194,36 @@ if [[ $formula_publish_job_fields != "$expected_formula_publish_job_fields" ]]; 
   exit 1
 fi
 
+build_fields=$(printf '%s\n' "$build_job" | awk '/^    [^[:space:]#]/ { print }')
+expected_build_fields=$'    name: ${{ matrix.goos }} ${{ matrix.goarch }}をbuild\n    if: github.event_name == \'push\'\n    needs: preflight\n    runs-on: ubuntu-latest\n    strategy:\n    steps:'
+[[ $build_fields == "$expected_build_fields" ]] || fail "matrix build job fields must match the reviewed read-only policy"
+
+build_matrix=$(printf '%s\n' "$build_job" | awk '
+  $0 == "    strategy:" { in_matrix=1 }
+  in_matrix && $0 == "    steps:" { exit }
+  in_matrix { print }
+')
+expected_build_matrix=$(cat <<'MATRIX'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: darwin
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+          - goos: windows
+            goarch: amd64
+          - goos: windows
+            goarch: arm64
+MATRIX
+)
+[[ $build_matrix == "$expected_build_matrix" ]] || fail "release build matrix must match the exact reviewed targets"
+
 release_revision_ref='          ref: ${{ needs.preflight.outputs.revision }}'
 build_checkout=$(printf '%s\n' "$build_job" | awk '
   /uses: actions\/checkout@/ { in_step=1 }
@@ -277,8 +307,7 @@ for required in \
   '          test "${metadata}" = "${expected_metadata}"' \
   '          gh release download "${RELEASE_TAG}" --dir dist' \
   '          test "${entries[*]}" = "${expected[*]}"' \
-  '          test "$(wc -l < dist/checksums.txt)" -eq 5' \
-  '          (cd dist && sha256sum --check checksums.txt)' \
+  '          (cd dist && sha256sum --check --strict checksums.txt)' \
   '          name: release-checksums' \
   '          path: dist/checksums.txt' \
   '          if-no-files-found: error'; do
@@ -548,5 +577,53 @@ pull_request_line=$(printf '%s\n' "$formula_publish_job" | grep -n -m1 -F 'peter
 if ((download_line >= validate_line || validate_line >= token_line || token_line >= tap_checkout_line || tap_checkout_line >= stage_line || stage_line >= pull_request_line)); then
   fail "fresh Formula publish job must validate the audited data before the scoped tap token and pull request"
 fi
+
+reviewed_step=$(extract_named_step "$recovery_job" "公開済み資産とchecksumを検証")
+IFS= read -r -d '' expected_step <<'REVIEWED_STEP' || true
+      - name: 公開済み資産とchecksumを検証
+        shell: bash
+        run: |
+          mapfile -t entries < <(find dist -mindepth 1 -maxdepth 1 -type f -printf '%f\n' | sort)
+          expected=(
+            checksums.txt
+            "cwk_${{ needs.preflight.outputs.tag }}_darwin_amd64.tar.gz"
+            "cwk_${{ needs.preflight.outputs.tag }}_darwin_arm64.tar.gz"
+            "cwk_${{ needs.preflight.outputs.tag }}_linux_amd64.tar.gz"
+            "cwk_${{ needs.preflight.outputs.tag }}_linux_arm64.tar.gz"
+            "cwk_${{ needs.preflight.outputs.tag }}_windows_amd64.zip"
+          )
+          case "${{ needs.preflight.outputs.tag }}" in
+            v0.1.0|v0.1.1|v0.2.0|v0.2.1|v0.2.2|v0.2.3|v0.2.4|v0.3.2|v0.4.0) ;;
+            *) expected+=("cwk_${{ needs.preflight.outputs.tag }}_windows_arm64.zip") ;;
+          esac
+          mapfile -t expected < <(printf '%s\n' "${expected[@]}" | sort)
+          test "${entries[*]}" = "${expected[*]}"
+          mapfile -t expected_archives < <(printf '%s\n' "${expected[@]}" | grep -vx 'checksums.txt' | sort)
+          mapfile -t checksum_archives < <(awk '{print $2}' dist/checksums.txt | sort)
+          test "${checksum_archives[*]}" = "${expected_archives[*]}"
+          (cd dist && sha256sum --check --strict checksums.txt)
+REVIEWED_STEP
+expected_step=${expected_step%$'\n'}
+[[ $reviewed_step == "$expected_step" ]] || fail "release recovery verification must match the reviewed exact-set policy"
+
+reviewed_step=$(extract_named_step "$publish_job" "checksumを作成")
+IFS= read -r -d '' expected_step <<'REVIEWED_STEP' || true
+      - name: checksumを作成
+        shell: bash
+        run: |
+          mapfile -t archives < <(find dist -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.zip' \) | sort)
+          expected=(
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_darwin_amd64.tar.gz"
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_darwin_arm64.tar.gz"
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_linux_amd64.tar.gz"
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_linux_arm64.tar.gz"
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_windows_amd64.zip"
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_windows_arm64.zip"
+          )
+          test "${archives[*]}" = "${expected[*]}"
+          (cd dist && sha256sum -- *.tar.gz *.zip | sort -k2 > checksums.txt)
+REVIEWED_STEP
+expected_step=${expected_step%$'\n'}
+[[ $reviewed_step == "$expected_step" ]] || fail "release asset checksum generation must match the reviewed exact-set policy"
 
 printf '%s\n' "lint-release-workflow: OK"

@@ -5,7 +5,7 @@
 - Deciders: Chatwork CLI maintainers
 - Scope: Release, supply chain, public boundary, and GitHub Actions credentials
 - Supersedes: None
-- Superseded by: None
+- Superseded in part by: [0006](0006-windows-arm64-release.md) (platform matrix only)
 
 ## Context
 
@@ -70,7 +70,7 @@ accepted `chore/homebrew-formula-v` prefix and includes `cwk` to avoid
 same-version branch collisions between tools. Prereleases publish GitHub
 Release artifacts but do not request a Formula change.
 
-The existing `cwk` package builder, five-target matrix, archive names,
+The existing `cwk` package builder, then-five-target matrix (superseded in part by ADR 0006), archive names,
 checksums, Formula template, strict audit, and create-only GitHub Release path
 remain authoritative. Homebrew support remains the reviewed macOS arm64 and
 amd64 contract; Linux Homebrew support and provenance attestations are

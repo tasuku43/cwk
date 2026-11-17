@@ -62,15 +62,18 @@ The template builds with `CGO_ENABLED=0` for:
 | macOS | `amd64` | `.tar.gz` |
 | macOS | `arm64` | `.tar.gz` |
 | Windows | `amd64` | `.zip` |
+| Windows | `arm64` | `.zip` |
 
 Archive names and bytes are deterministic for identical source, tag, full revision, target, and exact Go toolchain:
 
 ```text
 <binary>_<tag>_<os>_<arch>.tar.gz
-<binary>_<tag>_windows_amd64.zip
+<binary>_<tag>_windows_<amd64|arm64>.zip
 ```
 
 The tag retains its leading `v`, and architectures keep Go-native names such as `amd64` and `arm64`.
+
+Windows arm64 joins this matrix for future releases; a successful cross-build and archive verification do not by themselves prove execution on Windows arm64. Existing v0.4.0 release assets are unchanged.
 
 A derived project may change this matrix only after updating supported-platform documentation, packaging checks, installation instructions, and package-manager metadata together.
 
@@ -92,14 +95,14 @@ Archive creation uses the Go standard library rather than host-specific `tar`, `
 
 ## Executable release profile
 
-`task release:check` performs two independent complete local matrix package passes, not a host-only approximation. It compares each corresponding digest, then reuses the primary five archives for every remaining check. The profile:
+`task release:check` performs two independent complete local matrix package passes, not a host-only approximation. It compares each corresponding digest, then reuses the primary six archives for every remaining check. The profile:
 
 1. requires the exact Go toolchain selected by `go.mod`;
-2. independently builds Linux `amd64` and `arm64`, macOS `amd64` and `arm64`, and Windows `amd64` twice with `CGO_ENABLED=0` and separate Go build caches;
+2. independently builds Linux `amd64` and `arm64`, macOS `amd64` and `arm64`, and Windows `amd64` and `arm64` twice with `CGO_ENABLED=0` and separate Go build caches;
 3. fingerprints release inputs before and after each pass and after the remaining release checks, reports source drift separately, and proves byte-for-byte reproducibility by comparing every corresponding archive digest across the two output directories;
 4. verifies the exact archive set and the three expected members, canonical order, header modes, canonical metadata, project license, and notice contents in every primary archive;
 5. extracts every primary archive and checks the executable's Go module, `GOOS`, and `GOARCH` build metadata;
-6. creates `checksums.txt`, proves it has a one-to-one correspondence with all five primary archives, and recomputes every digest;
+6. creates `checksums.txt`, proves it has a one-to-one correspondence with all six primary archives, and recomputes every digest;
 7. positively renders a stable Homebrew Formula from the real macOS archive checksums and verifies its URLs, digests, version, class, and placeholder removal;
 8. runs `ruby -c` against the rendered Formula;
 9. exercises the isolated-tap ownership test for Formula audit cleanup; and
@@ -141,7 +144,7 @@ The workflow runs the canonical full, security, release, and public profiles
 explicitly in the Ubuntu preflight. The later macOS Formula job is deliberately
 narrower: it renders the checksum-pinned Formula, runs `ruby -c`, performs the
 real Homebrew strict audit, and uploads only that Formula. It does not repeat
-`check.sh release`, because that would rebuild the complete five-target
+`check.sh release`, because that would rebuild the complete six-target
 verification matrix on a different host and would incorrectly make Formula
 publication depend on Linux preflight tools such as ShellCheck being installed
 on the macOS runner. The audit job consumes only artifacts produced after the
@@ -172,10 +175,9 @@ The release workflow follows this order:
 If GitHub Release publication succeeded but the Formula stages did not, a
 maintainer may dispatch the same `Release` workflow with the existing stable
 tag. That recovery path checks out the tag only in the read-only preflight,
-runs the four canonical required profiles, downloads the already-published six-file asset
-set, requires a non-draft/non-prerelease Release with the exact tag, verifies
-the exact filenames and all five checksums, and uploads only `checksums.txt` as
-Formula input. It never creates, uploads, replaces, or deletes Release assets.
+runs the four canonical required profiles, downloads the already-published asset set, requires a non-draft/non-prerelease Release with the exact tag, verifies
+the exact filenames and every checksum, and uploads only `checksums.txt` as
+Formula input. Existing stable Releases `v0.1.0`, `v0.1.1`, `v0.2.0` through `v0.2.4`, `v0.3.2`, and `v0.4.0` retain their five-archive plus checksum schema. Stable tags outside that explicit legacy list require the new six-archive plus checksum schema; missing Windows arm64 cannot downgrade them to legacy. Both schemas require a one-to-one exact archive/checksum-name set before verifying all digests. It never creates, uploads, replaces, or deletes Release assets.
 The normal exact-revision Formula audit and fresh App-token runner then resume.
 
 The workflow uses a public GitHub Release path. It must not embed private asset URLs, personal access tokens, authorization headers, or organization-specific package infrastructure in Formula content.

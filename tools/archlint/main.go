@@ -42,6 +42,7 @@ var productionTargets = []goTarget{
 	{goos: "darwin", goarch: "amd64"},
 	{goos: "darwin", goarch: "arm64"},
 	{goos: "windows", goarch: "amd64"},
+	{goos: "windows", goarch: "arm64"},
 }
 
 // allowedCLIThirdPartyImports is intentionally empty in the public template.

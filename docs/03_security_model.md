@@ -676,7 +676,7 @@ Post-publication Formula recovery is a separate, stable-tag-only entry to the
 same workflow. Its preflight resolves the quoted input through the release-tag
 validator, runs the canonical full gate at that immutable revision, and grants
 the recovery job only Contents read. Recovery accepts only an existing
-non-draft, non-prerelease Release whose six exact filenames and five checksums
+non-draft, non-prerelease Release whose exact filenames and one-to-one checksums match the explicitly listed legacy five-archive or current six-archive schema in `docs/06_release.md`
 verify. It uploads only the verified checksum file to the credential-free
 Formula audit job; it has no Release write permission and does not execute
 checked-out source. The later tap write still occurs only in the existing

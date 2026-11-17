@@ -506,6 +506,22 @@ func TestLoadPackagesIncludesPlatformSpecificProductionFiles(t *testing.T) {
 	}
 }
 
+func TestLoadPackagesIncludesWindowsARM64ProductionFile(t *testing.T) {
+	t.Setenv("GOCACHE", t.TempDir())
+	root := t.TempDir()
+	writeTestFile(t, root, "go.mod", "module example.test/platform\n\ngo 1.26\n")
+	writeTestFile(t, root, "internal/app/usecase/usecase.go", "package usecase\n")
+	writeTestFile(t, root, "internal/app/usecase/usecase_windows_arm64.go", "//go:build windows && arm64\n\npackage usecase\n\nimport _ \"net/http\"\n")
+	module, packages, err := loadPackages(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	violations := findViolations(module, packages)
+	if len(violations) != 1 || violations[0].To != "net/http" {
+		t.Fatalf("windows arm64 violations = %#v", violations)
+	}
+}
+
 func writeTestFile(t *testing.T, root, relative, contents string) {
 	t.Helper()
 	path := filepath.Join(root, filepath.FromSlash(relative))

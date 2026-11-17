@@ -81,6 +81,8 @@ jobs:
             goarch: arm64
           - goos: windows
             goarch: amd64
+          - goos: windows
+            goarch: arm64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -134,7 +136,15 @@ jobs:
         shell: bash
         run: |
           mapfile -t archives < <(find dist -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.zip' \) | sort)
-          test "${#archives[@]}" -eq 5
+          expected=(
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_darwin_amd64.tar.gz"
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_darwin_arm64.tar.gz"
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_linux_amd64.tar.gz"
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_linux_arm64.tar.gz"
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_windows_amd64.zip"
+            "dist/cwk_${{ needs.preflight.outputs.tag }}_windows_arm64.zip"
+          )
+          test "${archives[*]}" = "${expected[*]}"
           (cd dist && sha256sum -- *.tar.gz *.zip | sort -k2 > checksums.txt)
 
       - name: GitHub Releaseを作成
@@ -194,10 +204,16 @@ jobs:
             "cwk_${{ needs.preflight.outputs.tag }}_linux_arm64.tar.gz"
             "cwk_${{ needs.preflight.outputs.tag }}_windows_amd64.zip"
           )
+          case "${{ needs.preflight.outputs.tag }}" in
+            v0.1.0|v0.1.1|v0.2.0|v0.2.1|v0.2.2|v0.2.3|v0.2.4|v0.3.2|v0.4.0) ;;
+            *) expected+=("cwk_${{ needs.preflight.outputs.tag }}_windows_arm64.zip") ;;
+          esac
           mapfile -t expected < <(printf '%s\n' "${expected[@]}" | sort)
           test "${entries[*]}" = "${expected[*]}"
-          test "$(wc -l < dist/checksums.txt)" -eq 5
-          (cd dist && sha256sum --check checksums.txt)
+          mapfile -t expected_archives < <(printf '%s\n' "${expected[@]}" | grep -vx 'checksums.txt' | sort)
+          mapfile -t checksum_archives < <(awk '{print $2}' dist/checksums.txt | sort)
+          test "${checksum_archives[*]}" = "${expected_archives[*]}"
+          (cd dist && sha256sum --check --strict checksums.txt)
 
       - name: Formula job用checksumをupload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

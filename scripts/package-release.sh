@@ -28,7 +28,7 @@ if [[ ! $revision =~ ^[0-9a-f]{40}$ ]]; then
   exit 2
 fi
 case "$goos/$goarch" in
-  linux/amd64|linux/arm64|darwin/amd64|darwin/arm64|windows/amd64) ;;
+  linux/amd64|linux/arm64|darwin/amd64|darwin/arm64|windows/amd64|windows/arm64) ;;
   *) echo "unsupported release target: $goos/$goarch" >&2; exit 2 ;;
 esac
 

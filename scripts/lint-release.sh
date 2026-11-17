@@ -208,6 +208,7 @@ targets=(
   darwin/amd64/tar.gz
   darwin/arm64/tar.gz
   windows/amd64/zip
+  windows/arm64/zip
 )
 reviewed_notice_modules=$release_root/reviewed-notice-modules
 printf '%s\n' \
@@ -356,7 +357,7 @@ LC_ALL=C sort -o "$expected_assets" "$expected_assets"
 actual_assets=$release_root/actual-assets.txt
 find "$dist" -maxdepth 1 -type f -exec basename {} \; | LC_ALL=C sort >"$actual_assets"
 if ! cmp -s "$expected_assets" "$actual_assets"; then
-  echo "release archive set does not match the supported five-target matrix" >&2
+  echo "release archive set does not match the supported six-target matrix" >&2
   exit 1
 fi
 
@@ -406,7 +407,7 @@ done
 repro_assets=$release_root/repro-assets.txt
 find "$repro_dist" -maxdepth 1 -type f -exec basename {} \; | LC_ALL=C sort >"$repro_assets"
 if ! cmp -s "$expected_assets" "$repro_assets"; then
-  echo "reproduced archive set does not match the supported five-target matrix" >&2
+  echo "reproduced archive set does not match the supported six-target matrix" >&2
   exit 1
 fi
 
@@ -430,8 +431,8 @@ checksums=$dist/checksums.txt
 while IFS= read -r asset; do
   printf '%s  %s\n' "$(sha256_of "$dist/$asset")" "$asset" >>"$checksums"
 done <"$expected_assets"
-if [[ $(wc -l <"$checksums" | tr -d ' ') -ne 5 ]]; then
-  echo "checksums.txt does not contain exactly five archives" >&2
+if [[ $(wc -l <"$checksums" | tr -d ' ') -ne 6 ]]; then
+  echo "checksums.txt does not contain exactly six archives" >&2
   exit 1
 fi
 checksum_assets=$release_root/checksum-assets.txt

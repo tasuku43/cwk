@@ -91,6 +91,43 @@ insert_token_consumer() {
 
 "$checker" "$workflow" >/dev/null
 
+replace_nth_line missing-windows-arm64 \
+  '            goarch: arm64' \
+  '            goarch: missing' \
+  3
+replace_nth_line duplicate-windows-arm64 \
+  '          - goos: windows' \
+  '          - goos: linux' \
+  2
+insert_matrix_target() {
+  local name=$1 target_os=$2 target_arch=$3
+  local mutant="$tmpdir/${name}.yml"
+  awk -v target_os="$target_os" -v target_arch="$target_arch" '
+    { print }
+    $0 == "            goarch: arm64" {
+      seen++
+      if (seen == 3) {
+        print "          - goos: " target_os
+        print "            goarch: " target_arch
+        changed=1
+      }
+    }
+    END { if (!changed) exit 42 }
+  ' "$workflow" >"$mutant" || fail "could not construct release workflow mutation: $name"
+  expect_rejected "$name" "$mutant"
+}
+insert_matrix_target duplicate-build-target windows arm64
+insert_matrix_target extra-build-target freebsd amd64
+insert_after_line build-job-extra-permission \
+  '    runs-on: ubuntu-latest' \
+  '    permissions: { contents: write }' \
+  2
+replace_nth_line ignored-checksum-name-set \
+  '          test "${checksum_archives[*]}" = "${expected_archives[*]}"' \
+  '          true'
+replace_nth_line legacy-tag-downgrade \
+  '            v0.1.0|v0.1.1|v0.2.0|v0.2.1|v0.2.2|v0.2.3|v0.2.4|v0.3.2|v0.4.0) ;;' \
+  '            *) ;;'
 insert_after_line workflow-level-env \
   'name: Release' \
   'env: { NODE_OPTIONS: "--require=/tmp/read-action-input.js" }'
@@ -122,7 +159,7 @@ replace_nth_line ignored-release-metadata \
   '          test "${metadata}" = "${expected_metadata}"' \
   '          true'
 replace_nth_line ignored-release-checksums \
-  '          (cd dist && sha256sum --check checksums.txt)' \
+  '          (cd dist && sha256sum --check --strict checksums.txt)' \
   '          true'
 insert_after_line workflow-root-extra-permission \
   '  contents: read' \
@@ -220,5 +257,56 @@ insert_after_line duplicate-secret-reference \
 insert_after_line ignored-pull-request \
   '            Formulaは正確なtag sourceからrenderし、checksum固定とauditを完了しています。' \
   '        continue-on-error: true'
+
+# Execute the exact GitHub recovery block against synthetic local assets on
+# Linux, where the workflow's bash and GNU coreutils are available.
+if [[ $(uname -s) == Linux ]]; then
+  recovery_block="$tmpdir/recovery-block.sh"
+  awk '
+    $0 == "      - name: 公開済み資産とchecksumを検証" { step=1; next }
+    step && /^      - name:/ { exit }
+    step && $0 == "        run: |" { code=1; next }
+    code && /^          / { print substr($0, 11) }
+  ' "$workflow" >"$recovery_block"
+  [[ -s $recovery_block ]] || fail "could not extract recovery verification"
+  recovery_case() {
+    local name=$1 tag=$2 layout=$3 mutation=$4 want=$5
+    local dir="$tmpdir/$name" arch suffix first_line
+    mkdir -p "$dir/dist"
+    for arch in darwin_amd64 darwin_arm64 linux_amd64 linux_arm64 windows_amd64; do
+      suffix=tar.gz
+      [[ $arch == windows_* ]] && suffix=zip
+      printf '%s\n' "$arch" >"$dir/dist/cwk_${tag}_${arch}.${suffix}"
+    done
+    if [[ $layout == six ]]; then
+      printf '%s\n' windows_arm64 >"$dir/dist/cwk_${tag}_windows_arm64.zip"
+    fi
+    (cd "$dir/dist" && sha256sum -- *.tar.gz *.zip | sort -k2 >checksums.txt)
+    case "$mutation" in
+      duplicate) sed -i '$d' "$dir/dist/checksums.txt"; first_line=$(head -n 1 "$dir/dist/checksums.txt"); printf '%s\n' "$first_line" >>"$dir/dist/checksums.txt" ;;
+      missing) sed -i '$d' "$dir/dist/checksums.txt" ;;
+      extra) printf '%064d  unexpected.zip\n' 0 >>"$dir/dist/checksums.txt" ;;
+      wrong-digest) sed -i '1s/^[0-9a-f]\{64\}/0000000000000000000000000000000000000000000000000000000000000000/' "$dir/dist/checksums.txt" ;;
+      corrupt) sed -i '1s/^[0-9a-f]/x/' "$dir/dist/checksums.txt" ;;
+      none) ;;
+      *) fail "unknown synthetic mutation: $mutation" ;;
+    esac
+    sed 's/${{ needs.preflight.outputs.tag }}/'"$tag"'/g' "$recovery_block" >"$dir/check.sh"
+    if (cd "$dir" && bash -euo pipefail check.sh >/dev/null 2>&1); then
+      [[ $want == pass ]] || fail "recovery accepted invalid case: $name"
+    else
+      [[ $want == fail ]] || fail "recovery rejected valid case: $name"
+    fi
+  }
+  recovery_case legacy-good v0.4.0 five none pass
+  recovery_case current-good v0.5.0 six none pass
+  recovery_case legacy-extra-arch v0.4.0 six none fail
+  recovery_case current-missing-arch v0.5.0 five none fail
+  recovery_case duplicate-checksum v0.5.0 six duplicate fail
+  recovery_case missing-checksum v0.5.0 six missing fail
+  recovery_case extra-checksum v0.5.0 six extra fail
+  recovery_case wrong-valid-digest v0.5.0 six wrong-digest fail
+  recovery_case corrupt-checksum v0.5.0 six corrupt fail
+fi
 
 printf '%s\n' "test-release-workflow: OK"
