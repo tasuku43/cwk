@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"01a1e6c9-4e90-7e02-bcc4-f76c74cf18c4"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"{\"room_ref\":\"3001\",\"message_ref\":\"1001\",\"recipient_ref\":\"account-ref:2002\",\"quote_author_ref\":\"?account-ref:2004\",\"quote_text\":\"旧案\",\"proposal\":\"新案\",\"code_literal\":\"[To:2003]\",\"code_is_recipient\":false,\"unknown_message_ref\":\"1002\",\"unknown_relation_state\":\"unknown\",\"quote_identity_proven\":false}"}}
+{"type":"turn.completed","usage":{"input_tokens":17215,"cached_input_tokens":8064,"cache_write_input_tokens":0,"output_tokens":733,"reasoning_output_tokens":646}}

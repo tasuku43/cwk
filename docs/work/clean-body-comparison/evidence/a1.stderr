@@ -1,0 +1,2 @@
+2026-11-16T23:54:14.726065Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-11-16T23:54:14.726089Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/

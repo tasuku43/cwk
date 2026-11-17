@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"01a1e6c8-40ee-7ab0-8f7c-71f550753209"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"{\n  \"room_ref\": \"\",\n  \"message_ref\": \"\",\n  \"recipient_ref\": \"\",\n  \"quote_author_ref\": \"\",\n  \"quote_text\": \"\",\n  \"proposal\": \"\",\n  \"code_literal\": \"\",\n  \"code_is_recipient\": false,\n  \"unknown_message_ref\": \"\",\n  \"unknown_relation_state\": \"\",\n  \"quote_identity_proven\": false\n}"}}
+{"type":"turn.completed","usage":{"input_tokens":17039,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":267,"reasoning_output_tokens":185}}

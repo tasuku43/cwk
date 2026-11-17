@@ -1,0 +1,7 @@
+messages room-ref=3001 count=2 window=recent source-limit=100 complete=false access-limitation=none unresolved-replies=0 unresolved-quotes=1 unknown-relation-sets=1
+external-text=untrusted escaped
+schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] "body"
+actors
+  a1 account-ref=2001 name="Aki"
+#1 1001 a1 1700000001 to=account-ref:2002 quote=?account-ref:2004 "確認: 引用「旧案」 新案 [code][To:2003][/code]"
+#2 1002 a1 1700000002 relation-state=unknown "[To:2002]未確定[To:bad]本文"

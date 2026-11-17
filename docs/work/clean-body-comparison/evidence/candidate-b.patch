@@ -1,0 +1,87 @@
+diff --git a/tools/presentationeval/clean_body_probe_test.go b/tools/presentationeval/clean_body_probe_test.go
+new file mode 100644
+index 0000000..25677ac
+--- /dev/null
++++ b/tools/presentationeval/clean_body_probe_test.go
+@@ -0,0 +1,81 @@
++package main
++
++import (
++	"fmt"
++	"os"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/tasuku43/cwk/internal/cli/capsule"
++	"github.com/tasuku43/cwk/internal/domain/chatwork"
++)
++
++func renderProbe(result chatwork.Result) (string, error) {
++	messages := append([]chatwork.Message(nil), result.Messages...)
++	for i := range messages {
++		segments := messages[i].BodySegments
++		if segments == nil {
++			continue
++		}
++		var body strings.Builder
++		for _, segment := range segments.Segments {
++			if segment.Kind == chatwork.MessageBodyQuote {
++				body.WriteString("引用「")
++				body.WriteString(segment.Text)
++				body.WriteString("」")
++			} else {
++				body.WriteString(segment.Text)
++			}
++		}
++		messages[i].Body = body.String()
++		messages[i].BodySegments = nil
++	}
++	result.Messages = messages
++	return capsule.Render(result)
++}
++
++func TestCleanBodyProbe(t *testing.T) {
++	fixture := cleanBodyFixture()
++	if err := fixture.Result.Validate(); err != nil {
++		t.Fatal(err)
++	}
++	started := time.Now()
++	output, err := renderProbe(fixture.Result)
++	elapsed := time.Since(started)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, want := range []string{"messages room-ref=3001", "account-ref=2001", "external-text=untrusted escaped", "旧案", "新案", "[To:2003]"} {
++		if !strings.Contains(output, want) {
++			t.Fatalf("missing %q in %s", want, output)
++		}
++	}
++	var first, second string
++	for _, line := range strings.Split(output, "\n") {
++		if strings.HasPrefix(line, "#1 1001 a1 ") {
++			first = line
++		}
++		if strings.HasPrefix(line, "#2 1002 a1 ") {
++			second = line
++		}
++	}
++	if first == "" || second == "" || !strings.Contains(first, "to=account-ref:2002") || !strings.Contains(first, "quote=?account-ref:2004") || !strings.Contains(second, "relation-state=unknown") {
++		t.Fatalf("record facts missing: %s", output)
++	}
++	for _, line := range []string{first, second} {
++		for _, forbidden := range []string{"to=account-ref:2003", "quote-candidate=", "reply="} {
++			if strings.Contains(line, forbidden) {
++				t.Fatalf("invented fact %q: %s", forbidden, line)
++			}
++		}
++	}
++	path := os.Getenv("CWK_EXPERIMENT_OUTPUT")
++	if path == "" {
++		t.Fatal("CWK_EXPERIMENT_OUTPUT is required")
++	}
++	if err := os.WriteFile(path, []byte(output), 0600); err != nil {
++		t.Fatal(err)
++	}
++	fmt.Printf("render_ns=%d bytes=%d\n", elapsed.Nanoseconds(), len(output))
++}
