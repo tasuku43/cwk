@@ -34,3 +34,12 @@ func ParseMessageLink(link string) (MessageLinkReferences, error) {
 	}
 	return MessageLinkReferences{Room: room, Message: message}, nil
 }
+
+// FormatMessageLink forms the reviewed link without checking membership or access.
+func FormatMessageLink(refs MessageLinkReferences) (string, error) {
+	if refs.Room.Kind != ReferenceRoom || refs.Message.Kind != ReferenceMessage ||
+		ValidateReference(ReferenceRoom, refs.Room.Value) != nil || ValidateReference(ReferenceMessage, refs.Message.Value) != nil {
+		return "", errors.New("invalid message link references")
+	}
+	return messageLinkPrefix + refs.Room.Value + "-" + refs.Message.Value, nil
+}

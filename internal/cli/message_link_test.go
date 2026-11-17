@@ -159,3 +159,48 @@ func TestMessageLinkStaticFallbackIsExplicit(t *testing.T) {
 		}
 	}
 }
+
+func TestMessageLinkOutputRequiresSelectionAndPreservesReferences(t *testing.T) {
+	h := newCommandSelectionHarness(t, strings.NewReader(""))
+	h.command.chatworkFactory = func(context.Context) (*chatworkcmd.Service, *appauthn.Gate, error) {
+		t.Fatal("local link generation invoked authentication or provider setup")
+		return nil, nil, nil
+	}
+	args := []string{"messages", "link", "--room", "42", "--message", "101"}
+	if code := runCLI(h.command, args); code == ExitOK || !strings.Contains(h.stderr.String(), "command_selection_required") {
+		t.Fatalf("unconfigured code=%d stderr=%q", code, h.stderr.String())
+	}
+	h.reset(strings.NewReader(""))
+	saveCommandSelection(t, h.store, []string{"messages resolve-link"})
+	if code := runCLI(h.command, args); code == ExitOK || !strings.Contains(h.stderr.String(), "command_disabled") {
+		t.Fatalf("disabled code=%d stderr=%q", code, h.stderr.String())
+	}
+	h.reset(strings.NewReader(""))
+	saveCommandSelection(t, h.store, []string{"messages resolve-link", "messages link"})
+	if code := runCLI(h.command, args); code != ExitOK {
+		t.Fatalf("code=%d stderr=%q", code, h.stderr.String())
+	}
+	want := "url=https://www.chatwork.com/#!rid42-101 existence=not-checked access=not-checked membership=not-checked\n"
+	if got := h.stdout.String(); got != want {
+		t.Fatalf("got=%q want=%q", got, want)
+	}
+	h.reset(strings.NewReader(""))
+	if code := runCLI(h.command, []string{"messages", "resolve-link", "--url", "https://www.chatwork.com/#!rid42-101"}); code != ExitOK || !strings.Contains(h.stdout.String(), "room-ref=42 message-ref=101") {
+		t.Fatalf("roundtrip code=%d stdout=%q stderr=%q", code, h.stdout.String(), h.stderr.String())
+	}
+	for _, bad := range []string{"01", "https://attacker.example/SECRET", strings.Repeat("9", 33)} {
+		h.reset(strings.NewReader(""))
+		code := runCLI(h.command, []string{"messages", "link", "--room", bad, "--message", "101"})
+		if code == ExitOK || h.stdout.Len() != 0 || strings.Contains(h.stderr.String(), bad) {
+			t.Fatalf("bad input code=%d stdout=%q stderr=%q", code, h.stdout.String(), h.stderr.String())
+		}
+	}
+	for _, bad := range []string{"https://attacker.example/SECRET", "101\x1b[31mSECRET"} {
+		h.reset(strings.NewReader(""))
+		code := runCLI(h.command, []string{"messages", "link", "--room", "42", "--message", bad})
+		if code == ExitOK || h.stdout.Len() != 0 || strings.Contains(h.stderr.String(), bad) || strings.Contains(h.stderr.String(), "SECRET") {
+			t.Fatalf("bad message input code=%d stdout=%q stderr=%q", code, h.stdout.String(), h.stderr.String())
+		}
+	}
+
+}

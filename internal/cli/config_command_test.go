@@ -310,7 +310,7 @@ func TestConfigIsOneAlwaysOnInteractiveCommandAndLegacyPathsAreGone(t *testing.T
 		t.Fatalf("always-on paths = %v, want %v", got, wantAlways)
 	}
 	for _, command := range catalog.ConfigurableCommands() {
-		if command.chatwork == nil && command.Path != "messages resolve-link" {
+		if command.chatwork == nil && command.Path != "messages resolve-link" && command.Path != "messages link" {
 			t.Fatalf("non-Chatwork command %q is selectable", command.Path)
 		}
 	}

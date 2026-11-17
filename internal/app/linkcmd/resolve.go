@@ -14,3 +14,11 @@ func Resolve(ctx context.Context, link string) (chatwork.MessageLinkReferences, 
 	}
 	return chatwork.ParseMessageLink(link)
 }
+
+// Format builds the reviewed link locally without checking the remote target.
+func Format(ctx context.Context, refs chatwork.MessageLinkReferences) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	return chatwork.FormatMessageLink(refs)
+}

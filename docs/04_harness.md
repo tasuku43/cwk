@@ -346,6 +346,7 @@ Command-selection diagnostics test directly observed owned-directory and prefere
   command-selection states, active-view help routes, resolver-only guidance to
   ask a person to enable show in root help, marked static fallback projection
   without asserting selection, and absence of implicit selection expansion. Synthetic command tests are not an agent transcript.
+- Local message-link generation tests require exact reference kinds and values, 1- and 32-digit boundaries, round trips through the resolver, explicit unverified room/message membership even for independently supplied references, invalid-input rejection without echo, command-selection/reference closure, and zero authentication or provider calls.
 - Negative tests prove rejection before side effects.
 - Release tests inspect actual artifacts and metadata, not only workflow text.
   Workflow checks additionally enumerate every Formula-job step start and

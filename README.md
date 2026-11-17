@@ -350,6 +350,12 @@ ${XDG_CONFIG_HOME:-$HOME/.config}/cwk/command-selection.json
 
 `cwk` 管理ディレクトリまたは設定ファイルそのものがシンボリックリンクと確認された場合、専用のエラーと `cwk doctor` の診断で対象を示します。データを保全したうえで、安全な通常のディレクトリまたはファイルに修復してください。リンク先や設定内容は表示・変更しません。
 
+メッセージの共有リンクが必要な場合は、`cwk config` で `messages link` と参照の取得元（`messages resolve-link`、または `rooms list` と `messages list`）も有効にし、取得済みの参照から生成できます。対象の存在、閲覧権限、メッセージが指定したルームに属することは確認されません。
+
+```sh
+cwk messages link --room <room-id> --message <message-ref>
+```
+
 ## 設計原則
 
 **ノイズを減らし、文脈は残す。**

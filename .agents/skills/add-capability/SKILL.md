@@ -67,6 +67,8 @@ requires no PAT or provider call and must not expand command selection. Keep
 root help and reference-flow tests aligned with the active resolver and show
 leaves, and keep action inputs restricted to the emitted references.
 
+For a requested shareable message link, `messages link` consumes previously discovered exact room and message references and locally emits only the reviewed fixed link form with existence and access unverified. It makes no provider or authentication call and never changes command selection.
+
 Separate discovery from action. Discovery commands may accept ambiguity and
 must return stable, opaque IDs. Acting commands accept one opaque ID or another
 explicitly unique selector; they must not guess among candidates. Record each

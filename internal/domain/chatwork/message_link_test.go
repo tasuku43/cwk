@@ -25,3 +25,26 @@ func TestParseMessageLinkRejectsNoncanonicalAndUntrustedInput(t *testing.T) {
 		}
 	}
 }
+
+func TestFormatMessageLinkRoundTripsExactReferences(t *testing.T) {
+	for _, values := range [][2]string{{"1", "2"}, {strings.Repeat("9", 32), strings.Repeat("8", 32)}} {
+		refs := MessageLinkReferences{Room: Reference{Kind: ReferenceRoom, Value: values[0]}, Message: Reference{Kind: ReferenceMessage, Value: values[1]}}
+		link, err := FormatMessageLink(refs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := ParseMessageLink(link)
+		if err != nil || got != refs {
+			t.Fatalf("link=%q refs=%+v err=%v", link, got, err)
+		}
+	}
+	for _, refs := range []MessageLinkReferences{
+		{Room: Reference{Kind: ReferenceMessage, Value: "1"}, Message: Reference{Kind: ReferenceMessage, Value: "2"}},
+		{Room: Reference{Kind: ReferenceRoom, Value: "01"}, Message: Reference{Kind: ReferenceMessage, Value: "2"}},
+		{Room: Reference{Kind: ReferenceRoom, Value: "1"}, Message: Reference{Kind: ReferenceMessage, Value: strings.Repeat("9", 33)}},
+	} {
+		if link, err := FormatMessageLink(refs); err == nil || link != "" {
+			t.Fatalf("invalid refs=%+v link=%q err=%v", refs, link, err)
+		}
+	}
+}

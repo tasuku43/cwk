@@ -463,7 +463,7 @@ func DefaultCatalog() Catalog {
 	}
 	commands = append(commands, configCommandSpecs()...)
 	commands = append(commands, chatworkCommandSpecs()...)
-	commands = append(commands, messageLinkCommandSpec())
+	commands = append(commands, messageLinkCommandSpec(), messageLinkOutputCommandSpec())
 	return NewCatalog(commands...)
 }
 

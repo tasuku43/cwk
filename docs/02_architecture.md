@@ -885,4 +885,4 @@ and message references; CLI owns argument parsing and safe rendering. The
 result states verification was not performed. The command performs no external
 I/O or authentication, and does not modify the provider operation manifest.
 Selection does not implicitly enable this leaf or its consumer. If the resolver is active but show is disabled, root help describes only extraction and tells the agent to ask a person to enable show through config; it does not present a disabled action as executable. The reference
-flow derives from catalog output and input kinds, including active-view tests.
+flow derives from catalog output and input kinds, including active-view tests. The local `messages link` act leaf consumes two required exact references; domain formats only the reviewed link form and CLI projects the unverified result. It does not invoke a provider or credentials and does not change command selection.

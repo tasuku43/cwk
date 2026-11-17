@@ -84,7 +84,7 @@ references and at most 95 bytes, performs no URL normalization, decoding,
 network access, or credential lookup, and emits only those validated references
 and an explicit not-verified state. It does not echo the raw link or put it in
 recovery instructions. A parsed link does not prove a target exists or that an
-account may access it. Act tasks still reject URLs as reference inputs.
+account may access it. Act tasks still reject URLs as reference inputs. The separate local link-generation act task accepts only validated exact canonical room and message references, emits only the fixed provider-link shape and unverified existence, access and room/message membership, and performs no authentication, provider/network I/O or implicit selection. Link generation is not authorization or proof that a resource exists.
 
 
 Discovery output may contain labels controlled by an external system, but action identity comes from the declared opaque reference field. Pass the emitted ID unchanged into the consuming argument.
