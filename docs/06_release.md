@@ -51,6 +51,10 @@ head-attached status checks required by branch protection. A maintainer must
 complete any such approval or required check through the repository's normal
 review process.
 
+## Installation and update scope
+
+The supported paths are the reviewed Homebrew Formula, release archives, and Go module installation. A shell installer and in-process self-updater are not selected solely for parity with another tool: they would add download, executable replacement, provenance and cross-platform maintenance boundaries not needed for the existing paths. Reconsider them when a concrete unsupported installation or update workflow and its integrity requirements are documented. This decision does not claim the existing paths cover every environment.
+
 ## Default platform matrix
 
 The template builds with `CGO_ENABLED=0` for:

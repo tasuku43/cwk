@@ -24,6 +24,8 @@ go install github.com/tasuku43/cwk/cmd/cwk@latest
 
 公開済みの v0.4.0 を `go install` した場合、`cwk version` は `dev` と表示されます。このリポジトリの以後の版では、同じモジュールの有効な版情報があればその版を表示し、コミットは表示しません。ローカル開発ビルドや版情報が無効な場合は `dev` です。
 
+Homebrew で入れた場合は `brew upgrade cwk`、Go で入れた場合は上の `go install` を再実行して更新できます。`cwk` 自体には自己更新コマンドはありません。
+
 ## クイックスタート
 
 最初に、この `cwk` から実行できるChatworkコマンドを選びます。

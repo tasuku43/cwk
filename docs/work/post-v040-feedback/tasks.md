@@ -8,6 +8,6 @@
 - [x] Complete reference terminology and measure help bytes (original #15; comparison #5) as one reviewed, tested commit.
 - [x] Assess mutation reconciliation (#4), recording evidence and committing any warranted change separately.
 - [x] Assess message body, notifications and quote identity (#7–8); retain exploratory evidence and explicitly record unresolved notification and definitive quote-identity limits.
-- [ ] Assess distribution alternatives, resolve or explicitly document the remaining optional items and live-test limits.
+- [x] Assess distribution alternatives, resolve or explicitly document the remaining optional items and live-test limits.
 - [ ] Perform the settings-present/settings-absent comparison on fixed source and record limitations.
 - [ ] Run final required gates, promote durable conclusions and remove this temporary packet.
