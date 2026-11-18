@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"synthetic-thread-proxy2"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"{\"action\":\"final\",\"room_ref\":\"42\",\"message_ref\":\"101\",\"context_command\":null,\"send_command\":null,\"error\":\"cwk help requests were rejected as not-allowed, so I couldn't verify the read or send command syntax.\"}"}}
+{"type":"turn.completed","usage":{"input_tokens":86567,"cached_input_tokens":41984,"cache_write_input_tokens":0,"output_tokens":5724,"reasoning_output_tokens":5539}}

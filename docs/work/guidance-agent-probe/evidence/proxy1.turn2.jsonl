@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"synthetic-thread-proxy1"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"{\"action\":\"run\",\"argv\":[\"help\",\"link\",\"--format\",\"agent\"]}"}}
+{"type":"turn.completed","usage":{"input_tokens":24460,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":1338,"reasoning_output_tokens":1294}}

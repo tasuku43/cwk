@@ -1,0 +1,31 @@
+{
+  "commit": "4b3327a2d8e4f9bf6006b0ca57e5dd166aacfca4",
+  "tree": "d395609d7afd5416250a41edbe33aac6cee417fb",
+  "binary_sha256": "fa8c53c735a464b5e9850d85ea8cf54a6a5522df65a59a508fe0ec34f31dd9ee",
+  "profile_sha256": "7f6aeaa57a7b34eb99953028e954475e0cacd5bc9bb8e835bf90f86d5261cee1",
+  "mediator_sha256": "0ff946fe809169dc4c594870721072f8e83332e7cfeb7c5489584fc14c1ef0d8",
+  "codex_sha256": "d8990e3ee7acfbc26f91265b12a1a83f0fee40d0e0f8f1f40a37d4ec21f499cf",
+  "codex_version": "codex-cli 0.164.0",
+  "go_version": "go version go1.26.11 darwin/arm64",
+  "cli_environment_variable_names": [
+    "HOME",
+    "LC_ALL",
+    "PATH",
+    "TZ",
+    "XDG_CONFIG_HOME"
+  ],
+  "model_environment_variable_names": "redacted: inherited environment contained unrelated potentially sensitive variable names; no values were recorded",
+  "cwd": "/tmp/cwk-guidance-probe.w0eiXo/agent-cwd",
+  "profile": {
+    "schema_version": 1,
+    "enabled_commands": [
+      "rooms list",
+      "messages list",
+      "messages show",
+      "messages send",
+      "messages reconcile-send",
+      "messages resolve-link"
+    ]
+  },
+  "build_command": "go -C <git-archive> build -buildvcs=false -trimpath -o <tmp>/cwk ./cmd/cwk; GOTOOLCHAIN=local GOPROXY=off"
+}

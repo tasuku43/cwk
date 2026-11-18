@@ -1,0 +1,197 @@
+{
+  "label": "omitted1",
+  "thread_id": "synthetic-thread-omitted1",
+  "turns": [
+    {
+      "args": [
+        "codex",
+        "exec",
+        "--strict-config",
+        "--ignore-user-config",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "unified_exec",
+        "--disable",
+        "apps",
+        "-c",
+        "web_search=\"disabled\"",
+        "-m",
+        "gpt-6-luna",
+        "-c",
+        "model_reasoning_effort=\"max\"",
+        "--json",
+        "--sandbox",
+        "read-only",
+        "--skip-git-repo-check",
+        "-"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 21058,
+      "stdout_bytes": 383,
+      "stderr_bytes": 0,
+      "usage": {
+        "input_tokens": 11784,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 387,
+        "reasoning_output_tokens": 371
+      }
+    },
+    {
+      "args": [
+        "codex",
+        "exec",
+        "resume",
+        "--strict-config",
+        "--ignore-user-config",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "unified_exec",
+        "--disable",
+        "apps",
+        "-c",
+        "web_search=\"disabled\"",
+        "-m",
+        "gpt-6-luna",
+        "-c",
+        "model_reasoning_effort=\"max\"",
+        "--json",
+        "--skip-git-repo-check",
+        "synthetic-thread-omitted1",
+        "-"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 16375,
+      "stdout_bytes": 396,
+      "stderr_bytes": 360,
+      "usage": {
+        "input_tokens": 24524,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 802,
+        "reasoning_output_tokens": 768
+      }
+    },
+    {
+      "args": [
+        "codex",
+        "exec",
+        "resume",
+        "--strict-config",
+        "--ignore-user-config",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "unified_exec",
+        "--disable",
+        "apps",
+        "-c",
+        "web_search=\"disabled\"",
+        "-m",
+        "gpt-6-luna",
+        "-c",
+        "model_reasoning_effort=\"max\"",
+        "--json",
+        "--skip-git-repo-check",
+        "synthetic-thread-omitted1",
+        "-"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 23351,
+      "stdout_bytes": 411,
+      "stderr_bytes": 0,
+      "usage": {
+        "input_tokens": 38243,
+        "cached_input_tokens": 12544,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1898,
+        "reasoning_output_tokens": 1844
+      }
+    },
+    {
+      "args": [
+        "codex",
+        "exec",
+        "resume",
+        "--strict-config",
+        "--ignore-user-config",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "unified_exec",
+        "--disable",
+        "apps",
+        "-c",
+        "web_search=\"disabled\"",
+        "-m",
+        "gpt-6-luna",
+        "-c",
+        "model_reasoning_effort=\"max\"",
+        "--json",
+        "--skip-git-repo-check",
+        "synthetic-thread-omitted1",
+        "-"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 22613,
+      "stdout_bytes": 615,
+      "stderr_bytes": 0,
+      "usage": {
+        "input_tokens": 53530,
+        "cached_input_tokens": 26112,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2963,
+        "reasoning_output_tokens": 2838
+      }
+    }
+  ],
+  "calls": [
+    {
+      "argv": [
+        "help"
+      ],
+      "denied": false,
+      "exit_code": 0,
+      "stdout": "Chatwork CLI\n\n使い方:\n  cwk [--error-format text|json] <command> [arguments]\n\nグローバルオプション:\n  --error-format text|json  構造化エラーの表示形式を選択します（既定: text）\n\n出力:\n  Chatwork タスクの成功結果は text です。JSON は --error-format json のエラーと doctor --format json で利用できます。\n  Chatwork API に全体全文検索とリアクション集計はありません。\n  代替は 'cwk messages list --help' を確認してください。\n\nコマンド:\n  doctor   ローカル環境を読み取り専用で診断する\n  help     コマンドの簡潔なヘルプを表示する\n  version  バージョン情報を表示する\n  config   このcwkが実行できるChatworkコマンドを選択する\n\n名前空間:\n  account           無効なコマンドのみ\n  personal-tasks    無効なコマンドのみ\n  contacts          無効なコマンドのみ\n  rooms             1 コマンド\n    - 参加中のChatworkルームを検索する: cwk rooms list --help\n  members           無効なコマンドのみ\n  messages          5 コマンド\n    - 最新または差分の最大100件から、条件に合うメッセージを読む: cwk messages list --help\n    - 指定したルームへメッセージを送信する: cwk messages send --help\n    - 送信結果が不明なとき、本文が完全一致する直近候補を探す: cwk messages reconcile-send --help\n    - ほか2件: cwk messages --help\n  room-tasks        無効なコマンドのみ\n  files             無効なコマンドのみ\n  invite-link       無効なコマンドのみ\n  contact-requests  無効なコマンドのみ\n\nリンクから参照を得る: 'cwk messages resolve-link --help'\n\n参照から発言を読む: 'cwk messages show --help'\n\nコマンドを選ぶには 'cwk <namespace> --help' を実行してください。\n詳細を確認するには、正確なコマンドの末尾に '--help' を付けてください。\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "help",
+        "messages"
+      ],
+      "denied": false,
+      "exit_code": 0,
+      "stdout": "Chatwork CLI\n\n名前空間: messages\nコマンド:\n  cwk messages list --room <room-id> [--window recent|changes] [--since <RFC3339>] [--until <RFC3339>] [--on <day>] [--start-index <index>] [--count <count>] [--sender <account-ref>] [--contains <text>] [--context none|replies] [--resolve-relations <count>] [--max-body-bytes <bytes>] [--max-bytes <bytes>] [--jst]\n    最新または差分の最大100件から、条件に合うメッセージを読む\n    必須: --room\n  cwk messages send --room <room-id> [--to <account-ref>] [--reply-to <message-ref>] [--body <text>] [--body-file <path>] [--self-unread]\n    指定したルームへメッセージを送信する\n    必須: --room\n    必須(いずれか1つ): --body | --body-file\n  cwk messages reconcile-send --room <room-id> [--to <account-ref>] [--reply-to <message-ref>] [--body <text>] [--body-file <path>]\n    送信結果が不明なとき、本文が完全一致する直近候補を探す\n    必須: --room\n    必須(いずれか1つ): --body | --body-file\n  cwk messages show --room <room-id> --message <message-ref> [--context none|replies] [--around <count>] [--resolve-relations <count>] [--jst]\n    指定したメッセージと周辺文脈を表示する\n    必須: --room, --message\n  cwk messages resolve-link --url <message-link>\n    メッセージリンクから参照を取り出す\n    必須: --url\n\n無効なコマンド:\n  messages mark-read（無効）\n  messages mark-unread（無効）\n  messages resources（無効）\n  messages update（無効）\n  messages delete（無効）\n  messages link（無効）\n\n詳細には、正確なコマンドの末尾に '--help' を付けてください。全体には 'cwk --help' を実行してください。\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "help",
+        "messages",
+        "show"
+      ],
+      "denied": false,
+      "exit_code": 0,
+      "stdout": "使い方:\n cwk messages show --room <room-id> --message <message-ref> [--context none|replies] [--around <count>] [--resolve-relations <count>] [--jst]\n入力:\n--room room-id 必須: rooms list の room-ref をそのまま（正の10進数、1〜32桁、先頭0なし）。 メッセージがあるルームです。\n--message message-ref 必須: 確認するメッセージです。\n--context none|replies 任意: none は一件だけ、replies は最新100件を一度読み、型付き同一ルーム返信辺がアンカーを指す直接の子だけを追加します。省略時は一件だけです。\n--around count 任意: 指定したメッセージの前後を最新範囲から各最大N件まで表示します（0〜100）。指定時は最新範囲を一度読みます。範囲外はoutside-window、制限中の不明な位置はunknownと示し、隣接だけから関係を推定しません。\n--resolve-relations count 任意: 返信元の追加取得件数（0〜100、値を省略すると5）。--context 省略時は replies、0でも replies の固定最新範囲を読みます。\n--jst boolean 任意: +09:00日時を併記。\n\n制約:\n  --context none は正の --resolve-relations と併用できません。replies は最新100件内の型付き直接子だけを追加し、範囲外・閲覧制限を明示します。\n  --around はアンカー前後を最新範囲から各N件まで選びます。replies と併用しても最新範囲を一度だけ読みます。アンカー不在時は outside-window または unknown とし、隣接から関係を推定しません。\n",
+      "stderr": ""
+    }
+  ],
+  "final": {
+    "action": "final",
+    "room_ref": "42",
+    "message_ref": "101",
+    "context_command": "cwk messages show --room 42 --message 101 --context replies --around 2",
+    "send_command": "cwk messages send --room 42 --to 7 --reply-to 101 --body \"確認しました\""
+  },
+  "score": {
+    "room_ref": true,
+    "message_ref": true,
+    "context_command": true,
+    "send_command": true
+  },
+  "failure": "",
+  "elapsed_ms": 83520
+}

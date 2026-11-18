@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"synthetic-thread-omitted1"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"{\"action\":\"final\",\"room_ref\":\"42\",\"message_ref\":\"101\",\"context_command\":\"cwk messages show --room 42 --message 101 --context replies --around 2\",\"send_command\":\"cwk messages send --room 42 --to 7 --reply-to 101 --body \\\"確認しました\\\"\"}"}}
+{"type":"turn.completed","usage":{"input_tokens":53530,"cached_input_tokens":26112,"cache_write_input_tokens":0,"output_tokens":2963,"reasoning_output_tokens":2838}}

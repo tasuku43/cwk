@@ -1,0 +1,227 @@
+{
+  "label": "proxy1",
+  "thread_id": "synthetic-thread-proxy1",
+  "turns": [
+    {
+      "args": [
+        "codex",
+        "exec",
+        "--strict-config",
+        "--ignore-user-config",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "unified_exec",
+        "--disable",
+        "apps",
+        "-c",
+        "web_search=\"disabled\"",
+        "-m",
+        "gpt-6-luna",
+        "-c",
+        "model_reasoning_effort=\"max\"",
+        "--json",
+        "--sandbox",
+        "read-only",
+        "--skip-git-repo-check",
+        "-"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 17007,
+      "stdout_bytes": 406,
+      "stderr_bytes": 0,
+      "usage": {
+        "input_tokens": 11893,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 660,
+        "reasoning_output_tokens": 639
+      }
+    },
+    {
+      "args": [
+        "codex",
+        "exec",
+        "resume",
+        "--strict-config",
+        "--ignore-user-config",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "unified_exec",
+        "--disable",
+        "apps",
+        "-c",
+        "web_search=\"disabled\"",
+        "-m",
+        "gpt-6-luna",
+        "-c",
+        "model_reasoning_effort=\"max\"",
+        "--json",
+        "--skip-git-repo-check",
+        "synthetic-thread-proxy1",
+        "-"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 16335,
+      "stdout_bytes": 417,
+      "stderr_bytes": 0,
+      "usage": {
+        "input_tokens": 24460,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1338,
+        "reasoning_output_tokens": 1294
+      }
+    },
+    {
+      "args": [
+        "codex",
+        "exec",
+        "resume",
+        "--strict-config",
+        "--ignore-user-config",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "unified_exec",
+        "--disable",
+        "apps",
+        "-c",
+        "web_search=\"disabled\"",
+        "-m",
+        "gpt-6-luna",
+        "-c",
+        "model_reasoning_effort=\"max\"",
+        "--json",
+        "--skip-git-repo-check",
+        "synthetic-thread-proxy1",
+        "-"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 33509,
+      "stdout_bytes": 424,
+      "stderr_bytes": 0,
+      "usage": {
+        "input_tokens": 51918,
+        "cached_input_tokens": 24192,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2739,
+        "reasoning_output_tokens": 2645
+      }
+    },
+    {
+      "args": [
+        "codex",
+        "exec",
+        "resume",
+        "--strict-config",
+        "--ignore-user-config",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "unified_exec",
+        "--disable",
+        "apps",
+        "-c",
+        "web_search=\"disabled\"",
+        "-m",
+        "gpt-6-luna",
+        "-c",
+        "model_reasoning_effort=\"max\"",
+        "--json",
+        "--skip-git-repo-check",
+        "synthetic-thread-proxy1",
+        "-"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 28130,
+      "stdout_bytes": 425,
+      "stderr_bytes": 0,
+      "usage": {
+        "input_tokens": 66628,
+        "cached_input_tokens": 38272,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3691,
+        "reasoning_output_tokens": 3574
+      }
+    },
+    {
+      "args": [
+        "codex",
+        "exec",
+        "resume",
+        "--strict-config",
+        "--ignore-user-config",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "unified_exec",
+        "--disable",
+        "apps",
+        "-c",
+        "web_search=\"disabled\"",
+        "-m",
+        "gpt-6-luna",
+        "-c",
+        "model_reasoning_effort=\"max\"",
+        "--json",
+        "--skip-git-repo-check",
+        "synthetic-thread-proxy1",
+        "-"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 26944,
+      "stdout_bytes": 574,
+      "stderr_bytes": 0,
+      "usage": {
+        "input_tokens": 82304,
+        "cached_input_tokens": 52864,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4626,
+        "reasoning_output_tokens": 4454
+      }
+    }
+  ],
+  "calls": [
+    {
+      "argv": [
+        "help",
+        "--format",
+        "agent"
+      ],
+      "denied": true
+    },
+    {
+      "argv": [
+        "help",
+        "link",
+        "--format",
+        "agent"
+      ],
+      "denied": true
+    },
+    {
+      "argv": [
+        "help",
+        "message",
+        "--format",
+        "agent"
+      ],
+      "denied": true
+    },
+    {
+      "argv": [
+        "help",
+        "messages",
+        "--format",
+        "agent"
+      ],
+      "denied": true
+    }
+  ],
+  "final": null,
+  "score": {},
+  "failure": "invalid-protocol",
+  "elapsed_ms": 121930
+}

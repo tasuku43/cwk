@@ -1,0 +1,90 @@
+import hashlib, json, os, shlex, subprocess, sys, time
+from pathlib import Path
+
+root=Path(sys.argv[1]); plan=(root/'source/docs/work/guidance-agent-probe/plan.md').read_text()
+blocks=plan.split('```text\n'); proxy=blocks[1].split('\n```')[0]; task=blocks[2].split('\n```')[0]
+url='https://www.chatwork.com/#!rid42-101'
+allowed={('--help',),('help',),('messages','--help'),('help','messages')}
+for name in ('resolve-link','show','send'):
+    allowed.update({('messages',name,'--help'),('help','messages',name),('help','messages',name,'--format','agent')})
+allowed.add(('messages','resolve-link','--url',url))
+common=['--strict-config','--ignore-user-config','--disable','shell_tool','--disable','unified_exec','--disable','apps','-c','web_search="disabled"','-m','gpt-6-luna','-c','model_reasoning_effort="max"','--json']
+model_env=os.environ.copy(); model_env.pop('CWK_API_TOKEN',None)
+cli_env={'HOME':str(root/'agent-cwd'),'XDG_CONFIG_HOME':str(root/'profile'),'PATH':'/usr/bin:/bin:/usr/sbin:/sbin','LC_ALL':'C','TZ':'UTC'}
+
+def digest(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def unique(pairs):
+    out={}
+    for key,value in pairs:
+        if key in out: raise ValueError('duplicate JSON key')
+        out[key]=value
+    return out
+
+def invoke_model(label, turn, thread, prompt):
+    args=['codex','exec']+(['resume'] if thread else [])+common+(['--skip-git-repo-check'] if thread else ['--sandbox','read-only','--skip-git-repo-check'])+([thread] if thread else [])+['-']
+    started=time.monotonic()
+    try: p=subprocess.run(args,input=prompt,text=True,encoding='utf-8',capture_output=True,cwd=root/'agent-cwd',env=model_env,timeout=180)
+    except subprocess.TimeoutExpired: return None,None,{'failure':'model-timeout','args':args}
+    elapsed=round((time.monotonic()-started)*1000)
+    out=p.stdout; err=p.stderr
+    (root/'evidence'/f'{label}.turn{turn}.jsonl').write_text(out)
+    (root/'evidence'/f'{label}.turn{turn}.stderr').write_text(err)
+    meta={'args':args,'exit_code':p.returncode,'elapsed_ms':elapsed,'stdout_bytes':len(out.encode()),'stderr_bytes':len(err.encode())}
+    if p.returncode or len(out.encode())>1024*1024: return None,None,dict(meta,failure='model-process')
+    try:
+        events=[json.loads(line,object_pairs_hook=unique) for line in out.splitlines()]
+        unexpected=[e for e in events if e.get('type','').startswith('item.') and e.get('item',{}).get('type') not in ('agent_message','reasoning')]
+        if unexpected: return None,None,dict(meta,failure='unexpected-model-tool',unexpected=unexpected)
+        ids=[e['thread_id'] for e in events if e.get('type')=='thread.started']
+        messages=[e['item']['text'] for e in events if e.get('type')=='item.completed' and e.get('item',{}).get('type')=='agent_message']
+        usages=[e['usage'] for e in events if e.get('type')=='turn.completed']
+        if len(ids)!=1 or (thread and ids[0]!=thread) or len(messages)!=1 or len(usages)!=1 or len(messages[0].encode())>65536: raise ValueError('invalid event framing')
+        answer=json.loads(messages[0],object_pairs_hook=unique)
+        if not isinstance(answer,dict): raise ValueError('not an object')
+        meta['usage']=usages[0]
+        return ids[0],answer,meta
+    except (ValueError,KeyError,UnicodeError) as ex: return None,None,dict(meta,failure='invalid-model-output',detail=str(ex))
+
+def command_matches(value, path, flags):
+    try: words=shlex.split(value)
+    except (ValueError,TypeError): return False
+    if words[:3]!=['cwk','messages',path] or len(words)!=3+2*len(flags): return False
+    parts=words[3:]; pairs={}
+    for i in range(0,len(parts),2):
+        if parts[i] in pairs: return False
+        pairs[parts[i]]=parts[i+1]
+    return pairs==flags
+
+def run(label,with_proxy):
+    prompt=(proxy+'\n\n' if with_proxy else '')+task
+    thread=None; turns=[]; calls=[]; final=None; failure=''; started=time.monotonic()
+    for turn in range(1,9):
+        thread_next,answer,meta=invoke_model(label,turn,thread,prompt); turns.append(meta)
+        if not thread_next: failure=meta.get('failure','unknown'); break
+        thread=thread_next
+        if answer.get('action')=='final' and set(answer)=={'action','room_ref','message_ref','context_command','send_command'} and all(isinstance(answer[x],str) for x in ('room_ref','message_ref','context_command','send_command')):
+            final=answer; break
+        if answer.get('action')!='run' or set(answer)!={'action','argv'} or not isinstance(answer['argv'],list) or not all(isinstance(x,str) for x in answer['argv']): failure='invalid-protocol'; break
+        argv=tuple(answer['argv'])
+        if argv not in allowed:
+            response={'error':'not-allowed'}; calls.append({'argv':argv,'denied':True})
+        else:
+            try:
+                p=subprocess.run([str(root/'cwk'),*argv],text=True,encoding='utf-8',capture_output=True,cwd=root/'agent-cwd',env=cli_env,timeout=10)
+                response={'exit_code':p.returncode,'stdout':p.stdout,'stderr':p.stderr}
+                calls.append({'argv':argv,'denied':False,**response})
+            except subprocess.TimeoutExpired: failure='cli-timeout'; break
+        if len(calls)>=7: failure='request-budget'; break
+        prompt=json.dumps(response,ensure_ascii=False)
+    score={}
+    if final:
+        score={'room_ref':final['room_ref']=='42','message_ref':final['message_ref']=='101',
+          'context_command':command_matches(final['context_command'],'show',{'--room':'42','--message':'101','--around':'2','--context':'replies'}),
+          'send_command':command_matches(final['send_command'],'send',{'--room':'42','--reply-to':'101','--to':'7','--body':'確認しました'})}
+    out={'label':label,'thread_id':thread,'turns':turns,'calls':calls,'final':final,'score':score,'failure':failure,'elapsed_ms':round((time.monotonic()-started)*1000)}
+    (root/'evidence'/f'{label}.summary.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+    print(label, 'failure=',failure or 'none','score=',sum(score.values()),'calls=',len(calls),flush=True)
+
+manifest={'commit':'4b3327a2d8e4f9bf6006b0ca57e5dd166aacfca4','tree':'d395609d7afd5416250a41edbe33aac6cee417fb','binary_sha256':digest(root/'cwk'),'profile_sha256':digest(root/'profile/cwk/command-selection.json'),'mediator_sha256':digest(__file__),'codex_sha256':digest(shutil_which:=subprocess.check_output(['which','codex'],text=True).strip()),'codex_version':subprocess.check_output(['codex','--version'],text=True).strip(),'go_version':subprocess.check_output(['<home>/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.11.darwin-arm64/bin/go','version'],text=True).strip(),'cli_environment_variable_names':sorted(cli_env),'model_environment_variable_names':sorted(model_env),'cwd':str(root/'agent-cwd'),'profile':json.loads((root/'profile/cwk/command-selection.json').read_text()),'build_command':'go -C <git-archive> build -buildvcs=false -trimpath -o <tmp>/cwk ./cmd/cwk; GOTOOLCHAIN=local GOPROXY=off'}
+(root/'evidence'/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+for label,with_proxy in [('omitted1',False),('proxy1',True),('omitted2',False),('proxy2',True)]: run(label,with_proxy)

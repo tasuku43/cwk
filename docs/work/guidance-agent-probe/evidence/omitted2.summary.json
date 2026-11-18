@@ -1,0 +1,42 @@
+{
+  "label": "omitted2",
+  "thread_id": null,
+  "turns": [
+    {
+      "args": [
+        "codex",
+        "exec",
+        "--strict-config",
+        "--ignore-user-config",
+        "--disable",
+        "shell_tool",
+        "--disable",
+        "unified_exec",
+        "--disable",
+        "apps",
+        "-c",
+        "web_search=\"disabled\"",
+        "-m",
+        "gpt-6-luna",
+        "-c",
+        "model_reasoning_effort=\"max\"",
+        "--json",
+        "--sandbox",
+        "read-only",
+        "--skip-git-repo-check",
+        "-"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 43426,
+      "stdout_bytes": 505,
+      "stderr_bytes": 0,
+      "failure": "invalid-model-output",
+      "detail": "invalid event framing"
+    }
+  ],
+  "calls": [],
+  "final": null,
+  "score": {},
+  "failure": "invalid-model-output",
+  "elapsed_ms": 43427
+}

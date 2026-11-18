@@ -1,0 +1,1 @@
+2026-11-18T11:55:22.103212Z  WARN codex_core_plugins::manager: failed to refresh remote installed plugins cache error=failed to send remote plugin catalog request to [redacted-service-endpoint]: error sending request for url ([redacted-service-endpoint]) materialized_remote_plugin_count=0
