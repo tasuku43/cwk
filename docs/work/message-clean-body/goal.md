@@ -20,7 +20,7 @@ Prepare a typed message-body representation that separates only recognized addre
 
 ## Acceptance criteria
 
-- [ ] Semantic fixtures prove ordinary text, addressing, replies, quoted text and code are preserved or separated without inventing meaning.
-- [ ] Unknown or malformed notation is represented as unknown without partial cleaned claims; original body remains unchanged.
+- [x] Semantic fixtures prove ordinary text, addressing, replies, quoted text and code are preserved or separated without inventing meaning.
+- [x] Unknown or malformed notation is represented as unknown without partial cleaned claims; original body remains unchanged.
 - [ ] Compare candidates against the same fixtures and actual agent measurements under the governing protocol before selecting public output.
 - [ ] Required reviews and repository gates pass.

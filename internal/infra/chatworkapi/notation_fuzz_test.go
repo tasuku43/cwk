@@ -3,6 +3,7 @@ package chatworkapi
 import (
 	"reflect"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/tasuku43/cwk/internal/domain/chatwork"
 )
@@ -74,6 +75,42 @@ func FuzzParseNotationPreservesExactReferences(f *testing.F) {
 		if recipients[0].Value != account || replies[0].Target.Value != message || replies[0].ExternalID != room ||
 			quotes[0].Target.Value != account || quotes[0].ExternalID != "1700000000" {
 			t.Fatal("parsed references differ from the exact tag values")
+		}
+	})
+}
+
+// FuzzMessageBodySegments checks the adapter output against the domain's
+// independent source-coverage and relation invariants.
+func FuzzMessageBodySegments(f *testing.F) {
+	for _, seed := range []string{
+		"", "plain", "[To:12][To:12]本文", "[rp aid=7 to=42-101]返信",
+		"[qt][qtmeta aid=7 time=1700000000]引用 [To:9][/qt]",
+		"[code][To:9][/code]末尾", "[To:12]壊れた[qt]", "\u202e\\\n[To:3]",
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, body string) {
+		if len(body) > 16*1024 || !utf8.ValidString(body) {
+			t.Skip()
+		}
+		room := chatwork.Reference{Kind: chatwork.ReferenceRoom, Value: "42"}
+		messages, err := mapMessages(room, []messageDTO{{MessageID: "101", Account: accountDTO{AccountID: "7", Name: "A"}, Body: body}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(messages) != 1 || messages[0].Body != body {
+			t.Fatal("exact original body was not preserved")
+		}
+		message := messages[0]
+		if message.RelationState == chatwork.MessageRelationsComplete && message.BodySegments == nil {
+			t.Fatal("complete notation lost the body segmentation")
+		}
+		if message.RelationState == chatwork.MessageRelationsUnknown && (message.BodySegments != nil || len(message.Recipients) != 0 || len(message.Replies) != 0 || len(message.Quotes) != 0) {
+			t.Fatal("unknown notation retained partial body or relationship facts")
+		}
+		result := chatwork.Result{Task: chatwork.TaskMessagesShow, Coverage: chatwork.Coverage{Kind: "single_operation", Complete: true}, Messages: messages}
+		if err := result.Validate(); err != nil {
+			t.Fatalf("mapped message violates domain invariants: %v", err)
 		}
 	})
 }
