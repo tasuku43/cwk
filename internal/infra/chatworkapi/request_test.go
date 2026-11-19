@@ -82,6 +82,9 @@ func TestBuildRequestMapsEveryTaskToReviewedOperation(t *testing.T) {
 			if got := spec.method + " " + spec.path; got != want {
 				t.Fatalf("request = %q, want %q", got, want)
 			}
+			if mutating(task) && spec.method == http.MethodGet {
+				t.Fatal("mutation must use the dedicated non-GET transport")
+			}
 			policy, err := CallPolicy(task)
 			if err != nil || policy.MaxAttempts != MaxAttempts {
 				t.Fatalf("policy = %+v, err = %v", policy, err)

@@ -271,16 +271,23 @@ depending on the undocumented description-omission behavior. No URL parsing,
 prior-value merge, or empty-description clear is used to invent provider
 semantics.
 
-No Chatwork operation is retried automatically in this implementation. After an uncertain mutation result, the only recovery is the exact read-only reconciliation command declared by that mutation's catalog contract. A reconciliation may report absence or ambiguity; it never converts uncertainty into permission to repeat the write.
+No Chatwork operation is retried automatically by the adapter. Mutations use the owned HTTP/1 transport with connection reuse disabled: Go's HTTP/2 transport can otherwise replay a mutation internally after a stream rejection. Reads retain HTTP/2. After an uncertain mutation result, the only recovery is the exact read-only reconciliation command declared by that mutation's catalog contract. A reconciliation may report absence or ambiguity; it never converts uncertainty into permission to repeat the write.
 
 One cancellation fault proves a narrower phase: infrastructure emits
 `chatwork_mutation_not_dispatched` only while it can still prove that the
 mutation has not reached `http.Do` (adapter entry, cancellation during local
 request/body-file construction, or the final pre-dispatch context check). It
 is retryable and points to the same exact command because no mutation request
-was sent. A generic timeout, cancellation from `http.Do`, trace event, or
-service-level observation cannot make that claim; once `Do` may have begun,
-the result is non-retryable `chatwork_mutation_outcome_unknown` with the
+was sent. The owned production transport may also prove a narrower post-`Do`
+case: the returned dial failure carries the same operation's private marker,
+no `GotConn` callback occurred for any attempt in that operation, and its
+request context is not canceled. It reports retryable
+`chatwork_mutation_connection_failed`; a connection acquired before an HTTP/2
+retry permanently disqualifies the proof. Other transports cannot issue it.
+The marker and sticky callback state are both required; generic network errors,
+trace absence, timeouts, proxy/TLS errors after connection, and cancellation
+alone prove nothing. All other uncertain `Do` outcomes remain non-retryable
+`chatwork_mutation_outcome_unknown` with the
 catalog-declared read-only reconciliation action. After a port returns a
 validated mutation result with no error, later cancellation does not replace
 that confirmed success. Read tasks retain their cancellation behavior.

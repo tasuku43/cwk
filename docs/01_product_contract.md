@@ -843,7 +843,10 @@ task never echoes body or file path and makes no POST.
 Infrastructure may report retryable `chatwork_mutation_not_dispatched` only
 when cancellation is observed before the mutation reaches `http.Do`; its
 recovery points to the same exact command because that request was not sent.
-Generic cancellation, timeout, or transport failure after dispatch remains an
+The owned production transport may also report retryable
+`chatwork_mutation_connection_failed` when operation-bound evidence proves its
+connection attempt failed and no connection was acquired for that operation.
+Generic cancellation, timeout, or other transport failure after dispatch remains an
 unknown outcome and cannot recommend replay. A validated mutation success is
 preserved if cancellation arrives after the provider result is returned.
 

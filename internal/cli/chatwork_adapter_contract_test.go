@@ -335,6 +335,7 @@ func assertChatworkInfraFaultContract(t *testing.T, spec CommandSpec) {
 		{"missing_context", fault.KindContract, false, all},
 		{"operation_canceled", fault.KindCanceled, true, all},
 		{"chatwork_mutation_not_dispatched", fault.KindCanceled, true, mutation},
+		{"chatwork_mutation_connection_failed", fault.KindUnavailable, true, mutation},
 		{"invalid_chatwork_request", fault.KindInvalidInput, false, all},
 		{"chatwork_request_contract_invalid", fault.KindContract, false, all},
 		{"chatwork_transport_missing", fault.KindContract, false, all},

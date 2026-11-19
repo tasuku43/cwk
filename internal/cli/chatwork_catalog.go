@@ -379,6 +379,7 @@ func chatworkCommandErrors(path string, task chatwork.Task, reconcile string, mu
 			path,
 			"送信前のキャンセルが確認されたため、同じ入力で変更を再実行できます。",
 		))
+		errors = append(errors, declaredCommandError(fault.KindUnavailable, "chatwork_mutation_connection_failed", true, path, "接続が確立せず変更要求が未送信と確認されたため、接続を確認して同じ入力で再実行できます。"))
 	}
 	if task == chatwork.TaskMessagesSend {
 		errors = append(errors,

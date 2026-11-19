@@ -3,6 +3,7 @@ package chatworkapi
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,12 +11,14 @@ import (
 	"mime/multipart"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -64,6 +67,47 @@ const (
 
 type httpDoer interface {
 	Do(*http.Request) (*http.Response, error)
+}
+
+type dialEvidenceKey struct{}
+
+type dialEvidence struct{ gotConn atomic.Bool }
+
+type failedProductionDial struct{ evidence *dialEvidence }
+
+func (*failedProductionDial) Error() string { return "production connection failed" }
+
+type provenConnectionFailure struct{}
+
+func (*provenConnectionFailure) Error() string { return "production connection was not established" }
+
+// productionDoer associates proof with one request, including any transport
+// retries. A dial error alone is insufficient after an earlier connection.
+type productionDoer struct {
+	client         *http.Client
+	mutationClient *http.Client
+}
+
+func (d *productionDoer) Do(request *http.Request) (*http.Response, error) {
+	evidence := &dialEvidence{}
+	ctx := context.WithValue(request.Context(), dialEvidenceKey{}, evidence)
+	ctx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{GotConn: func(httptrace.GotConnInfo) {
+		evidence.gotConn.Store(true)
+	}})
+	client := d.client
+	if request.Method != http.MethodGet {
+		client = d.mutationClient
+	}
+	if client == nil {
+		return nil, errors.New("production transport unavailable")
+	}
+	response, err := client.Do(request.WithContext(ctx))
+	var dialFailure *failedProductionDial
+	if err != nil && request.Context().Err() == nil && !evidence.gotConn.Load() &&
+		errors.As(err, &dialFailure) && dialFailure.evidence == evidence {
+		return nil, &provenConnectionFailure{}
+	}
+	return response, err
 }
 
 type preparedMessageBody struct {
@@ -130,9 +174,18 @@ func samePreparedMessageBodySource(source, request chatwork.Request) bool {
 }
 
 func productionHTTPClient() *http.Client {
+	dialer := &net.Dialer{Timeout: 10 * time.Second}
 	transport := &http.Transport{
-		Proxy:                 http.ProxyFromEnvironment,
-		DialContext:           (&net.Dialer{Timeout: 10 * time.Second}).DialContext,
+		Proxy: http.ProxyFromEnvironment,
+		DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
+			conn, err := dialer.DialContext(ctx, network, address)
+			if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
+				if evidence, ok := ctx.Value(dialEvidenceKey{}).(*dialEvidence); ok && evidence != nil {
+					return nil, &failedProductionDial{evidence: evidence}
+				}
+			}
+			return conn, err
+		},
 		ForceAttemptHTTP2:     true,
 		DisableKeepAlives:     true,
 		TLSHandshakeTimeout:   10 * time.Second,
@@ -148,6 +201,16 @@ func productionHTTPClient() *http.Client {
 			return http.ErrUseLastResponse
 		},
 	}
+}
+
+func productionMutationHTTPClient() *http.Client {
+	client := productionHTTPClient()
+	transport := client.Transport.(*http.Transport)
+	// HTTP/2 can replay a request internally after a stream-level rejection.
+	// Mutation requests use fresh HTTP/1 connections to preserve one attempt.
+	transport.ForceAttemptHTTP2 = false
+	transport.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
+	return client
 }
 
 // Execute maps one provider-independent Chatwork task to exactly one bounded
@@ -176,6 +239,9 @@ func (c *Client) Execute(ctx context.Context, binding authn.BindingID, input cha
 			return chatwork.Result{}, cancellationBeforeDispatch(input.Task, ctxErr)
 		}
 		return chatwork.Result{}, err
+	}
+	if mutating(input.Task) && spec.method == http.MethodGet {
+		return chatwork.Result{}, fault.New(fault.KindContract, "chatwork_request_contract_invalid", "変更要求の通信方式が無効です", false)
 	}
 	policy, err := CallPolicy(input.Task)
 	if err != nil {
@@ -206,6 +272,10 @@ func (c *Client) Execute(ctx context.Context, binding authn.BindingID, input cha
 	}
 	response, err := c.http.Do(request)
 	if err != nil {
+		var failed *provenConnectionFailure
+		if _, trusted := c.http.(*productionDoer); trusted && mutating(input.Task) && errors.As(err, &failed) {
+			return chatwork.Result{}, fault.New(fault.KindUnavailable, "chatwork_mutation_connection_failed", "Chatwork に接続できず、変更要求は送信されませんでした", true)
+		}
 		return chatwork.Result{}, transportFault(input.Task, callCtx, err)
 	}
 	if response == nil || response.Body == nil {

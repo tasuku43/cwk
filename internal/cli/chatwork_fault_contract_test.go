@@ -39,7 +39,7 @@ func TestChatworkMutationRecoveryReplaysOnlyWhenPreDispatchIsProven(t *testing.T
 			continue
 		}
 		for _, declared := range spec.Agent.Errors {
-			if declared.Code == "chatwork_mutation_not_dispatched" {
+			if declared.Code == "chatwork_mutation_not_dispatched" || declared.Code == "chatwork_mutation_connection_failed" {
 				if !declared.Retryable || len(declared.NextActions) != 1 || declared.NextActions[0].Command != spec.Path {
 					t.Errorf("%s pre-dispatch recovery = %+v, want retryable same-command guidance", spec.Path, declared)
 				}

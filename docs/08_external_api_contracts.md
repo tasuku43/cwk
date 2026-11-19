@@ -125,7 +125,11 @@ request/body-file construction, or the final context check immediately before
 `http.Do`. The fault is retryable and points to the same exact command because
 the adapter has not called `Do`; it is never inferred from a timeout, a
 post-`Do` cancellation, an HTTP trace, or a generic application cancellation.
-After `Do` begins, transport or response uncertainty remains non-retryable
+The owned production transport additionally reports retryable
+`chatwork_mutation_connection_failed` only for its same-operation marked dial
+failure with no acquired connection on any attempt and an uncanceled request
+context. A marker or missing trace alone is insufficient, and alternate
+transports cannot establish this proof. All other transport or response uncertainty remains non-retryable
 `chatwork_mutation_outcome_unknown`. A validated nil-error mutation result is
 confirmed success and survives cancellation observed afterward. Read tasks
 continue to suppress results when cancellation is observed after their port
@@ -435,7 +439,7 @@ account lookup is not evidence of the original send account; past identical
 posts, changed account, propagation delay, history bounds, access restriction,
 edits/deletions, changed file or reply author prevent a known outcome.
 
-The feedback-driven reassessment retains the 20-second ordinary mutation limit and the one-attempt policy. The observed slow historical calls do not establish whether increasing the timeout would improve the outcome; the retained synthetic timing observation in [mutation-timeout evidence](work/mutation-timeout-evidence/context.md) tests local timeout wiring, not Chatwork delivery. `chatwork_mutation_not_dispatched` proves only the documented pre-`Do` cases; a connection-related error returned after `Do` starts is still unknown even if it may have occurred before a connection was established. The reconciliation task exposes matching candidates and window coverage, not a definitive sent/not-sent verdict. Revisiting these limits requires evidence that supports a narrower transport guarantee or an alternative timeout, not a guess from elapsed time.
+The feedback-driven reassessment retains the 20-second ordinary mutation limit and the one-attempt policy. The observed slow historical calls do not establish whether increasing the timeout would improve the outcome; the retained synthetic timing observation in [mutation-timeout evidence](work/mutation-timeout-evidence/context.md) tests local timeout wiring, not Chatwork delivery. `chatwork_mutation_not_dispatched` proves only the documented pre-`Do` cancellation cases. The separately marked and traced production dial-failure proof above identifies a limited post-`Do` connection failure; other connection-related failures remain unknown. The reconciliation task exposes matching candidates and window coverage, not a definitive sent/not-sent verdict. Revisiting timeouts requires evidence rather than a guess from elapsed time.
 
 ## Failure and recovery contract
 

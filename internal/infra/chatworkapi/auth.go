@@ -124,7 +124,7 @@ func NewFromEnvironment(version string) (*Client, error) {
 	if err := validateToken(token); err != nil {
 		return nil, tokenAuthenticationFault(tokenInvalidCode)
 	}
-	client := newClientWithVersion(ProductionBaseURL, token, productionHTTPClient(), randomBindingID, boundedReadFile, version)
+	client := newClientWithVersion(ProductionBaseURL, token, &productionDoer{client: productionHTTPClient(), mutationClient: productionMutationHTTPClient()}, randomBindingID, boundedReadFile, version)
 	client.readBodyFile = boundedReadMessageBodyFile
 	return client, nil
 }
