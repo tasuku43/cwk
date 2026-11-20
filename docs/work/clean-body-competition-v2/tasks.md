@@ -6,3 +6,4 @@
 - [ ] Prepare and freeze candidate trees sequentially; validate identical semantic facts and record-local source retention.
 - [ ] Run agents sequentially on frozen trees and record raw results, costs, defects and a conservative decision.
 - [ ] Obtain a new independent review, fix any findings, run gates and commit.
+- [ ] Review and freeze the explicitly limited source-preserving exploratory probe in `exploratory.md` before implementing its candidates; keep its evidence separate from the full competition.

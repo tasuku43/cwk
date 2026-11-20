@@ -6,11 +6,13 @@ A is the unchanged current task projection. B retains every existing output byte
 
 This comparison tests whether exposing a separate clean body improves agent understanding enough to justify its additional output. It does not assume byte or token savings: retaining both bodies can increase cost. If this alternative fails, do not use a source-losing alternative or silently change the corpus to create a winner.
 
-## Before candidate implementation
+## Before authoritative candidate implementation
 
 Construct a single publishable versioned corpus from the existing fixtures, with independent answer keys. Complete and test all requirements in `docs/09_agent_readiness_validation.md`: explicit To plus reply in one message; quote source windows with zero, one and multiple candidates; resolved and out-of-window relations; ordering, duplicate behavior and non-monotonic and equal-time newest selection; all bounded-selection and optional byte/body-budget fields when used; source completeness, missing context, uncertainty and hostile input. Use existing tested task scenarios where possible rather than adding an evaluation framework. Pin the corpus source commit and hash. Score semantics, canonical refs and command arguments, not display labels or source byte length. Ensure record-specific checks assert normal text, quote text, literal code, source body and unknown state without searching across unrelated records.
 
 Before building either candidate, freeze an exact Japanese task prompt and answer schema, including room discovery, bounded message selection, canonical follow-up reference, quote uncertainty, input trust and structured error recovery. The prompt must unambiguously request the exact decimal value accepted by the next command, without suggesting that an output field label or uncertainty marker is part of it. Independently review the corpus, answer key and protocol with a new read-only Luna max agent; fix and revalidate findings. If a governing fixture or task cannot be supplied, record that gap and do not call the comparison authoritative.
+
+The separately pinned `exploratory.md` permits only an earlier, test-local no-tool probe of this same source-preserving idea after its own independent review. It cannot select or promote a public projection and does not satisfy this authoritative candidate gate.
 
 ## Candidate and measurement procedure
 
