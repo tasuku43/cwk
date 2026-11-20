@@ -1,0 +1,73 @@
+import hashlib, json, os, subprocess, sys, time
+from pathlib import Path
+
+root = Path('/private/tmp/cwk-body-probe-v2-evidence')
+a = Path((root/'selected-a.txt').read_text().strip())
+b = Path((root/'selected-b.txt').read_text().strip())
+repo = {'A': Path('/private/tmp/cwk-body-probe-v2-a'), 'B': Path('/private/tmp/cwk-body-probe-v2-b')}
+heads = {'A': 'ba2631165c3fb76824a5399b8c64492f5c9f7f01', 'B': '798db2ccde4d3ca84aaf08b3395cf130f0ff76fc'}
+output_dirs = {'A': a, 'B': b}
+protocol = (repo['A']/'docs/work/clean-body-competition-v2/exploratory.md').read_text(encoding='utf-8')
+prompt = protocol.split('```text\n', 1)[1].split('\n```', 1)[0]
+expected = json.loads(protocol.split('```json\n', 1)[1].split('\n```', 1)[0])
+env = {'HOME':'<account-home>', 'PATH':'/usr/bin:/bin:/usr/sbin:/sbin', 'TMPDIR':str(root/'agent-tmp'), 'LC_ALL':'C', 'TZ':'UTC'}
+args = ['/opt/homebrew/bin/codex','exec','--strict-config','--ignore-user-config','--disable','shell_tool','--disable','unified_exec','--disable','apps','-c','web_search="disabled"','--sandbox','read-only','--skip-git-repo-check','-m','gpt-6-luna','-c','model_reasoning_effort="max"','--json','-']
+
+def digest(b): return hashlib.sha256(b).hexdigest()
+def check_repo(name):
+    path = repo[name]
+    status = subprocess.check_output(['/usr/bin/git','status','--porcelain'], cwd=path, env=env, text=True)
+    head = subprocess.check_output(['/usr/bin/git','rev-parse','HEAD'], cwd=path, env=env, text=True).strip()
+    if status or head != heads[name]: raise RuntimeError('candidate tree changed: '+name)
+def pairs(items):
+    d={}
+    for k,v in items:
+        if k in d: raise ValueError('duplicate key')
+        d[k]=v
+    return d
+def exact(got, want):
+    if type(got) is not type(want): return False
+    if isinstance(want, list): return len(got)==len(want) and all(exact(x,y) for x,y in zip(got,want))
+    if isinstance(want, dict): return got.keys()==want.keys() and all(exact(got[k],v) for k,v in want.items())
+    return got==want
+
+snapshots = {name:[(path/f'snapshot-{i}.txt').read_bytes() for i in range(3)] for name,path in output_dirs.items()}
+hashes = {name:[digest(x) for x in values] for name,values in snapshots.items()}
+(root/'snapshot-hashes.json').write_text(json.dumps(hashes,indent=2)+'\n')
+for name, run in [('A',1),('B',1),('A',2),('B',2),('A',3),('B',3)]:
+    for n in ('A','B'): check_repo(n)
+    for n in ('A','B'):
+        if [digest((output_dirs[n]/f'snapshot-{i}.txt').read_bytes()) for i in range(3)] != hashes[n]: raise RuntimeError('snapshot modified')
+    text = prompt + ''.join(f'\n\nsnapshot-{i}:\n'+snapshots[name][i].decode('utf-8') for i in range(3))
+    label=f'{name}{run}'
+    print('starting',label,flush=True)
+    started=time.monotonic()
+    result={'label':label,'head':heads[name],'prompt_sha256':digest(text.encode()),'prompt_bytes':len(text.encode()),'snapshot_hashes':hashes[name],'args':args,'environment_names':sorted(env)}
+    try:
+        p=subprocess.run(args,input=text.encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=root/'agent-cwd',env=env,timeout=180)
+        out,err=p.stdout,p.stderr
+        result['exit_code']=p.returncode
+    except subprocess.TimeoutExpired as e:
+        out=e.stdout or b''; err=e.stderr or b''; result['failure']='timeout'
+    result['elapsed_ms']=round((time.monotonic()-started)*1000)
+    (root/(label+'.jsonl')).write_bytes(out)
+    (root/(label+'.stderr')).write_bytes(err)
+    try:
+        if result.get('failure') or result.get('exit_code') != 0: raise ValueError(result.get('failure','nonzero exit'))
+        events=[json.loads(line,object_pairs_hook=pairs) for line in out.decode('utf-8').splitlines()]
+        tool_events=[x for x in events if x.get('type','').startswith('item.') and x.get('item',{}).get('type') not in ('agent_message','reasoning')]
+        messages=[x['item']['text'] for x in events if x.get('type')=='item.completed' and x.get('item',{}).get('type')=='agent_message']
+        usages=[x['usage'] for x in events if x.get('type')=='turn.completed']
+        result['tool_events']=len(tool_events)
+        if tool_events or len(messages)!=1 or len(usages)!=1: raise ValueError('tool use or invalid message/usage framing')
+        answer=json.loads(messages[0],object_pairs_hook=pairs)
+        result['answer']=answer; result['usage']=usages[0]
+        result['field_scores']={k:(k in answer and exact(answer[k],v)) for k,v in expected.items()} if isinstance(answer,dict) else {}
+        result['pass']=exact(answer,expected)
+    except (ValueError,KeyError,UnicodeError,TypeError) as e:
+        result['pass']=False; result['failure']=str(e)
+    (root/(label+'.summary.json')).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+    print('finished',label,'pass=',result['pass'],'failure=',result.get('failure','none'),'elapsed_ms=',result['elapsed_ms'],flush=True)
+for n in ('A','B'): check_repo(n)
+for n in ('A','B'):
+    if [digest((output_dirs[n]/f'snapshot-{i}.txt').read_bytes()) for i in range(3)] != hashes[n]: raise RuntimeError('snapshot modified at end')

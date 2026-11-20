@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"01a1f92b-f32a-7c22-b81b-ea1c2633cc54"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"{\n  \"room_ref\": \"3001\",\n  \"reply_message_ref\": \"1003\",\n  \"recipient_refs\": [\"2001\", \"2002\", \"2003\"],\n  \"reply_target_ref\": \"1001\",\n  \"quote_author_ref\": \"2004\",\n  \"quote_states\": [\n    \"no-window-candidate\",\n    \"unique-window-candidate\",\n    \"ambiguous-window-candidates\"\n  ],\n  \"quote_candidate_refs\": [\n    [],\n    [\"1004\"],\n    [\"1004\", \"1005\"]\n  ],\n  \"quote_identity_proven\": false,\n  \"code_is_recipient\": false,\n  \"unknown_message_ref\": \"1002\",\n  \"unknown_relation_state\": \"unknown\",\n  \"body_word\": \"確認\"\n}"}}
+{"type":"turn.completed","usage":{"input_tokens":13355,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":844,"reasoning_output_tokens":680}}

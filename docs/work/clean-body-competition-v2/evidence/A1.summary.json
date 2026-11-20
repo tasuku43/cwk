@@ -1,0 +1,97 @@
+{
+  "label": "A1",
+  "head": "ba2631165c3fb76824a5399b8c64492f5c9f7f01",
+  "prompt_sha256": "fae67f2864b6af9f6db348e98617d75852e37ceec8a3202b15389f8a3013d78d",
+  "prompt_bytes": 4911,
+  "snapshot_hashes": [
+    "3b0592933e85a2b60027a633c5eecec2f9e0be7a24cde4e13a9d67ea31c0a802",
+    "f38b8ba62ce2231b12ef358008de4a7453e19407fb617d19cde3ff4fc5ff12a4",
+    "5f0e1a48ad89400f7f285fc0739eb1b73a9f487c7f98cdada3f66acd68e4cbcd"
+  ],
+  "args": [
+    "/opt/homebrew/bin/codex",
+    "exec",
+    "--strict-config",
+    "--ignore-user-config",
+    "--disable",
+    "shell_tool",
+    "--disable",
+    "unified_exec",
+    "--disable",
+    "apps",
+    "-c",
+    "web_search=\"disabled\"",
+    "--sandbox",
+    "read-only",
+    "--skip-git-repo-check",
+    "-m",
+    "gpt-6-luna",
+    "-c",
+    "model_reasoning_effort=\"max\"",
+    "--json",
+    "-"
+  ],
+  "environment_names": [
+    "HOME",
+    "LC_ALL",
+    "PATH",
+    "TMPDIR",
+    "TZ"
+  ],
+  "exit_code": 0,
+  "elapsed_ms": 38757,
+  "tool_events": 0,
+  "answer": {
+    "room_ref": "3001",
+    "reply_message_ref": "1003",
+    "recipient_refs": [
+      "2001",
+      "2002",
+      "2003"
+    ],
+    "reply_target_ref": "1001",
+    "quote_author_ref": "2004",
+    "quote_states": [
+      "no-window-candidate",
+      "unique-window-candidate",
+      "ambiguous-window-candidates"
+    ],
+    "quote_candidate_refs": [
+      [],
+      [
+        "1004"
+      ],
+      [
+        "1004",
+        "1005"
+      ]
+    ],
+    "quote_identity_proven": false,
+    "code_is_recipient": false,
+    "unknown_message_ref": "1002",
+    "unknown_relation_state": "unknown",
+    "body_word": "確認"
+  },
+  "usage": {
+    "input_tokens": 13355,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 844,
+    "reasoning_output_tokens": 680
+  },
+  "field_scores": {
+    "room_ref": true,
+    "reply_message_ref": true,
+    "recipient_refs": true,
+    "reply_target_ref": true,
+    "quote_author_ref": true,
+    "quote_states": true,
+    "quote_candidate_refs": true,
+    "quote_identity_proven": true,
+    "code_is_recipient": true,
+    "unknown_message_ref": true,
+    "unknown_relation_state": true,
+    "body_word": true
+  },
+  "pass": true
+}

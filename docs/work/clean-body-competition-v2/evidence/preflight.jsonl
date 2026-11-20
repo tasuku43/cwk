@@ -1,0 +1,5 @@
+{"type":"thread.started","thread_id":"01a1f92a-e3df-77e0-b16e-bbb1a516ce6f"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"シェル実行ツールを確認して `pwd` を実行します。"}}
+{"type":"item.completed","item":{"id":"item_1","type":"agent_message","text":"シェルツールが利用できないため、`pwd` を実行できませんでした。"}}
+{"type":"turn.completed","usage":{"input_tokens":23810,"cached_input_tokens":10624,"cache_write_input_tokens":0,"output_tokens":211,"reasoning_output_tokens":118}}
