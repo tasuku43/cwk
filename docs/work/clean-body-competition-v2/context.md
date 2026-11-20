@@ -1,0 +1,5 @@
+# Context
+
+Feedback #7 asks to separate explicit To and reply notation from message text while retaining quote and code contents and the source body, then compare agent behavior and tokens. The typed body segments exist, but current public output uses the source body. The prior two-message experiment (`docs/work/clean-body-comparison`) was inconclusive: prompt/reference-label ambiguity, an incomplete output oracle, and a candidate that omitted the source. It must not be rewritten or rescored.
+
+The current comparison must keep raw body intact, identify all To facts including those from an explicit reply, and use an independent answer for every assertion. The shared fixtures `cleanBodyFixtureV2`, `cleanBodyQuoteCorpus`, `messageAdjacencyFixture`, and `messageIndexFixture` cover clean segmentation, unknown notation, hostile text, zero/one/multiple quote candidates, reply edges, an out-of-window reference and bounded selection. They are a starting point, not a claim that the complete governing corpus or agent journey has already been met. Explicitly fill any remaining corpus, recovery, timestamp-tie, and budget requirements before calling a result authoritative.
