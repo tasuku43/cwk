@@ -243,6 +243,24 @@ subset for that message, and marks its relation set unknown. It continues the
 rest of the list. Invalid JSON, identity, UTF-8, and fixed response bounds
 remain strict whole-response failures.
 
+The same notation scan may supply an internal ordered `MessageBodySegments`
+representation: text and quoted content retain their exact source spans, code
+retains its complete literal region, and reviewed addressing and quote wrappers
+are recorded as removed spans. Domain validation checks that supplied spans
+cover the separately retained source body without overlap or gaps and that
+quote metadata agrees with typed quote relations. Unknown notation supplies no
+partial segments. This internal representation does not itself change the
+public body projection or establish a system-notification event.
+
+The official notation guide describes `[info]` as a general formatting form;
+it is not proof that a message is provider-generated. The documented message,
+file and task contracts consulted here do not establish a grammar connecting
+notification text to creation, completion or editing events. `messages
+resources` can report bounded file/task associations by their typed message
+references, but those associations do not classify an event or prove its
+action. Unknown notification kinds and links are not guessed from prose or
+formatting tags.
+
 After the infrastructure parser returns typed quote metadata, application may
 compare its exact author reference and complete Unix timestamp with messages
 from the same original bounded source window. It records every same-room match

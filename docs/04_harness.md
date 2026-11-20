@@ -535,6 +535,7 @@ Every strong statement should identify its enforcement path.
 | Agent command certainty | Root/namespace text-help to executable-usage transcripts with no full-contract preloading, command probing, external help scraping, or undeclared recovery call; disabled names have a separate name-only help projection and exact disabled calls fail as `command_disabled` with zero handler/PAT/provider calls; typo-path guidance remains active-only and suggests only a nearest `read` candidate |
 | Supported outcome completeness | Transcript assertion of zero external post-processing and declared provider/context coverage |
 | Context relationship truth | Presentation-independent typed fixtures and negative inference tests for To, quote, names, proximity, and missing references |
+| Internal message-body segmentation | Adapter fixtures, source-span and quote-consistency domain tests, and bounded valid-UTF-8 fuzzing retain exact source coverage and reject partial segments when reviewed notation is unknown; public rendering remains governed separately |
 | Presentation eligibility | Shared semantic answer key, canonical-reference/coverage/trust checks, determinism, and zero external post-processing |
 | Presentation selection | Parallel-worktree comparison with pinned agent tasks, model/tool versions, repetitions, token accounting, latency, and raw per-candidate results |
 | Presentation decision provenance | Retained raw runs, score summaries, audit findings, and benchmark-defect records that distinguish an experiment result from a later owner compatibility decision |

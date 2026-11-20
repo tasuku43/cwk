@@ -116,6 +116,15 @@ HTTP requests and all-or-error behavior. A later exploratory run used a fixture-
 
 Scoring compares answers with the shared key. Presentation-specific explanations are not accepted as substitutes for semantic correctness.
 
+A later limited source-preserving clean-body probe used three synthetic quote
+windows and six no-tool agent runs. Each run answered all twelve scored fields
+correctly, for both current output and the alternative that appended clean-body records;
+the alternative used 270 more whole-input tokens in each paired run. The
+probe did not observe the full command journey or all required scenarios, and
+does not prove general equivalence, a winner, or a token saving. The current
+projection is retained; the [raw evidence and limitations](work/clean-body-competition-v2/results.md)
+remain available for future comparison.
+
 ## Candidate eligibility
 
 A candidate is ineligible regardless of token savings when it:
