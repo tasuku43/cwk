@@ -1,6 +1,13 @@
 # Context: Message-resource agent readiness
 
-## Verified current-tree facts
+On 2026-11-21, the user requested removal of unnecessary evaluation code. The
+disabled draft runner and its exclusive build-tagged helper and I/O code were
+removed from the current tree; their former source remains in Git history at
+`f717926`. The observations below are historical, not a claim that the
+prototype is still present or a plan to rebuild it. The limited exploratory-run
+evidence remains unchanged.
+
+## Facts recorded during the original work
 
 - `tools/presentationeval/active_message_resources.go` provides synthetic files, room tasks, a semantic answer key, a natural-language task prompt, expected argv, and intended call budgets.
 - `TestActiveMessageResourcesExpectedSequenceReusesRefsAndVerifiesBothShowResults` calls `chatworkcmd.Service` directly with a synthetic `chatworkcmd.Port`, then uses the real capsule renderer. It proves the fixed expected sequence preserves exact refs and binding/context through the application service. It does not run `cli.CLI.RunContext`, launch a CLI child process, or ask an agent to discover a command.
@@ -11,11 +18,11 @@
 - Historical runner protocol pins `codex-cli 0.145.0-alpha.18`; the installed `/opt/homebrew/bin/codex` reports `codex-cli 0.164.0`. The installed `/opt/homebrew/bin/cwk` is stale and its help does not include the current message-resource task. Neither is valid evidence for this scenario.
 - A prior implementation agent reported an exploratory `codex exec --json` run; it is not qualifying evidence because the target tree was not pinned before execution.
 
-## Current evidence status
+## Evidence status at the original handoff
 
 The fixed-sequence service test and `httptest` transport integration pass as contract evidence. No formal scored run has been conducted, and no qualifying run is in progress or awaiting a result. Execution is disabled until isolation, independent write observation, and semantic assessment are resolved.
 
-The build-tagged production-CLI fixture seam and a draft runner now exist. Earlier exploratory traces did not pin the target tree before execution and are not qualifying measurements. Review found that the draft Codex process inherits the runner's environment, the PATH restriction and post-run trace audit do not isolate host reads or credentials, its executable version check does not authenticate the binary, and workspace writes are not independently observed. Its keyword score also cannot detect a contradictory answer. The public `run` entry point is therefore disabled before external actions, and the public audit always returns inconclusive after structural diagnostics. Focused race tests and fresh independent reviews cover those guards; they do not establish that the draft is safe to run. Docker reports a Linux engine available locally, but its presence alone does not establish a suitable isolated agent execution boundary.
+At that handoff, a build-tagged production-CLI fixture seam and draft runner existed. Earlier exploratory traces did not pin the target tree before execution and were not qualifying measurements. Review found that the draft Codex process inherited the runner's environment, the PATH restriction and post-run trace audit did not isolate host reads or credentials, its executable version check did not authenticate the binary, and workspace writes were not independently observed. Its keyword score also could not detect a contradictory answer. The `run` entry point was disabled before external actions, and the audit always returned inconclusive after structural diagnostics. Focused race tests and independent reviews covered those guards but did not establish that the draft was safe to run. The prototype has since been removed, as noted above.
 
 The draft specifies at most seven CLI calls (four help and three task calls), four provider reads, zero provider writes, a three-minute Codex deadline, and artifact limits of 16 MiB trace, 1 MiB journal, and 1 MiB stderr. These are draft limits, not measured results or approved budgets for a formal run.
 

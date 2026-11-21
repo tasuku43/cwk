@@ -1,5 +1,9 @@
 # Tasks
 
+These are historical planning items. The limited probe is complete, its tested
+alternative was not selected, and the probe-only fixtures have been removed.
+Unchecked items do not request a new implementation or runner.
+
 - [x] Identify the source-preserving alternative and retain the prior failed experiment unchanged.
 - [ ] Complete the versioned shared corpus and independent answer keys.
 - [ ] Freeze exact agent prompt, scoring and execution budgets; obtain a fresh read-only review before candidate implementation.

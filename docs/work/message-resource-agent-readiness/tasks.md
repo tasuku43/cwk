@@ -10,7 +10,11 @@ The older scored-runner tasks below are historical, not a mandate to build a lar
 - [x] Run `go test ./tools/presentationeval` successfully.
 - [x] Inspect the historical runner, current CLI dependency injection, installed Codex/cwk versions, and report the gap to the parent.
 
-## Current status
+## Historical status at the handoff
+
+The tagged seam and disabled draft mentioned below were later removed from the
+current tree at the user's request. These checkmarks record work done at the
+time, not features currently available or a mandate to rebuild them.
 
 - [x] Add the tag-scoped CLI composition seam and synthetic fixture child executable.
 - [x] Disable the unsafe draft run and prevent an unverified audit from declaring a pass; run focused race tests and obtain independent reviews of both guards.

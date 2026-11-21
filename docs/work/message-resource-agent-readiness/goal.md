@@ -1,15 +1,18 @@
 # Work Goal: Measure message-resource agent readiness
 
-- Status: Design handoff
-- Retention: temporary
-- Retention reason: Terra needs the verified harness gap and proposed test-only route before completing the real agent transcript.
+- Status: Historical evidence; disabled prototype removed
+- Retention: evidence
+- Retention reason: Preserve the raw exploratory run and its verified limitations, which Git history alone cannot reproduce.
 - Governing contract: `docs/00_theses.md`, `docs/02_architecture.md`, `docs/03_security_model.md`, `docs/04_harness.md`, and `docs/09_agent_readiness_validation.md`
-- Review/delete trigger: Delete after a production-CLI fixture runner records and audits a qualifying synthetic Codex run, or after the owner records a reviewed reason the run cannot be performed.
-- Owner: Terra / readiness implementation
+- Review/delete trigger: Review whether the raw run is still needed when its readiness claim changes.
+- Owner: Maintainer
 - Target: Current message-resource readiness re-review
 - Related ADRs: None
 
 ## Outcome
+
+The outcome and acceptance criteria below describe the historical proposed
+evaluation. They do not instruct the project to rebuild the removed runner.
 
 Record a synthetic, credential-free agent run in which the agent discovers the message-resource and show commands from public CLI help, executes them through the production CLI parser/application/presentation route, passes canonical file/task refs unchanged, and returns the fixture answer without external post-processing or writes.
 

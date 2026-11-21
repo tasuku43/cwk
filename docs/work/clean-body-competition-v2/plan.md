@@ -1,5 +1,10 @@
 # Plan
 
+This is the historical plan for a possible full comparison, not an active
+instruction to construct a new runner. The limited source-preserving probe and
+its decision are retained separately in `results.md`; future changes still
+follow the governing contract.
+
 ## Candidate boundary
 
 A is the unchanged current task projection. B retains every existing output byte and adds a separately framed, untrusted clean body for messages whose typed segmentation is complete; it retains the original body and all relations. B derives text only from ordered typed text, quote and code segments; it never parses source or output notation. Unknown segmentation does not produce a partial clean-body claim. Quote segments contribute their exact text; code segments contribute their entire typed text, including the literal `[code]` and `[/code]` wrappers. Copied tags inside either remain data rather than relations. Controls, ordering and exact source remain observable. B is experimental and must not replace or modify any shared typed fixture or answer key.

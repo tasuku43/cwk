@@ -61,6 +61,15 @@ func TestResolveMessageQuoteCandidatesKeepsMultipleMatchesInSourceOrder(t *testi
 	}
 }
 
+func TestResolveMessageQuoteCandidatesRejectsDuplicateSourceReferences(t *testing.T) {
+	room := relationshipReference(t, chatwork.ReferenceRoom, "42")
+	author := relationshipReference(t, chatwork.ReferenceAccount, "7")
+	message := quoteMessage(t, "100", room, author, 100)
+	if _, err := ResolveMessageQuoteCandidates(nil, []chatwork.Message{message, message}, true, chatwork.MessageAccessNone); err == nil {
+		t.Fatal("duplicate source references must not create quote candidates")
+	}
+}
+
 func TestResolveMessageQuoteCandidatesLimitsPartialSourceClaimToWindow(t *testing.T) {
 	room := relationshipReference(t, chatwork.ReferenceRoom, "42")
 	author := relationshipReference(t, chatwork.ReferenceAccount, "7")

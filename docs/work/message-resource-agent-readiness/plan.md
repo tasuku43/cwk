@@ -1,5 +1,10 @@
 # Plan: Measure message-resource agent readiness
 
+The disabled prototype described below was removed at the user's direction on
+2026-11-21. This is a historical plan, not an active instruction to rebuild the
+runner. Scope any future validation to a concrete need and use existing product
+tests where sufficient.
+
 ## Chosen approach
 
 Reuse the historical presentation runner only as a reference for bounded Codex execution, strict JSONL event parsing, isolated workspace/PATH, tool restrictions, and transcript recording. Do not restore its task simulator as the execution layer because it bypasses the production CLI for task commands.
