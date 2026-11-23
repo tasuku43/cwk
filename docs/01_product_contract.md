@@ -278,16 +278,16 @@ of absence. It never triggers I/O, and the original untrusted body remains.
 The field applies to list, show, and their context records, based on the full
 body even when display is truncated. The catalog and list schema declare it.
 Candidate values are `unverified:task-added`, `unverified:task-done`,
-`unverified:task-reverted`, and `unverified:file-uploaded`. Each means only that the complete untrusted body matches the
+`unverified:task-reverted`, `unverified:task-edited`, and `unverified:file-uploaded`. Each means only that the complete untrusted body matches the
 corresponding narrowly observed wrapper; it is not an assertion of an action.
 Require a single complete text segment, one recognized title wrapper, and the
 matching complete task or download wrapper. Task status must agree with the
 title. Optional file comments precede the wrapper at a line boundary. Unknown,
 multiple, malformed, quoted, or code-wrapped candidates are omitted.
 Task wrappers start with `[info][title][dtext:task_added][/title][task aid=`,
-substituting `task_done` or `task_reverted` as applicable. The account is a
+substituting `task_done`, `task_reverted`, or `task_edited` as applicable. The account is a
 leading-zero-free positive 1–32 digit decimal; the following fixed-order
-attributes are `st=open` for added/reverted or `st=done` for done, `lt=` with
+attributes are `st=open` for added/reverted/edited or `st=done` for done, `lt=` with
 one or more decimal digits, and `ltype=none|date|time`. The task body ends in
 `[/task][/info]`. A file wrapper starts with
 `[info][title][dtext:file_uploaded][/title][download:` followed by a positive

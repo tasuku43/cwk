@@ -7,7 +7,7 @@ import (
 	"github.com/tasuku43/cwk/internal/domain/chatwork"
 )
 
-var taskBodyPattern = regexp.MustCompile(`(?s)^\[info\]\[title\]\[dtext:(task_added|task_done|task_reverted)\]\[/title\]\[task aid=[1-9][0-9]{0,31} st=(open|done) lt=[0-9]+ ltype=(none|date|time)\].*\[/task\]\[/info\]$`)
+var taskBodyPattern = regexp.MustCompile(`(?s)^\[info\]\[title\]\[dtext:(task_added|task_done|task_reverted|task_edited)\]\[/title\]\[task aid=[1-9][0-9]{0,31} st=(open|done) lt=[0-9]+ ltype=(none|date|time)\].*\[/task\]\[/info\]$`)
 var fileBodyPattern = regexp.MustCompile(`(?s)^(?:.*\n)?\[info\]\[title\]\[dtext:file_uploaded\]\[/title\]\[download:[1-9][0-9]{0,31}\].*\[/download\]\[/info\]$`)
 
 func bodyPatternCandidate(body string, segments *chatwork.MessageBodySegments) chatwork.MessageBodyPatternCandidate {
@@ -26,6 +26,8 @@ func bodyPatternCandidate(body string, segments *chatwork.MessageBodySegments) c
 			return chatwork.MessageBodyPatternTaskDone
 		case match[1] == "task_reverted" && match[2] == "open":
 			return chatwork.MessageBodyPatternTaskReverted
+		case match[1] == "task_edited" && match[2] == "open":
+			return chatwork.MessageBodyPatternTaskEdited
 		}
 	}
 	if fileBodyPattern.MatchString(body) && strings.Count(body, "[download:") == 1 && strings.Count(body, "[/download]") == 1 && !strings.Contains(body, "[task ") {

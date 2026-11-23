@@ -260,7 +260,7 @@ notification text to creation, completion or editing events. `messages
 resources` can report bounded file/task associations by their typed message
 references, but those associations do not classify an event or prove its
 action. A dedicated test account observed task-added, task-done, task-reverted,
-and file-uploaded body shapes, and an ordinary post reproduced a task-added
+task-edited and file-uploaded body shapes, and an ordinary post reproduced a task-added
 shape exactly. A narrowly scoped optional body-pattern candidate may label
 observed forms as unverified text shapes only. It never establishes a provider
 event, origin, resource reference, or action; unknown shapes remain unlabeled.

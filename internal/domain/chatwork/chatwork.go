@@ -821,6 +821,7 @@ const (
 	MessageBodyPatternTaskAdded    MessageBodyPatternCandidate = "unverified:task-added"
 	MessageBodyPatternTaskDone     MessageBodyPatternCandidate = "unverified:task-done"
 	MessageBodyPatternTaskReverted MessageBodyPatternCandidate = "unverified:task-reverted"
+	MessageBodyPatternTaskEdited   MessageBodyPatternCandidate = "unverified:task-edited"
 	MessageBodyPatternFileUploaded MessageBodyPatternCandidate = "unverified:file-uploaded"
 )
 
@@ -2111,7 +2112,7 @@ func validateResultAccount(field string, account Account, optional bool) error {
 
 func validateResultMessage(field string, message Message) error {
 	switch message.BodyPatternCandidate {
-	case "", MessageBodyPatternTaskAdded, MessageBodyPatternTaskDone, MessageBodyPatternTaskReverted, MessageBodyPatternFileUploaded:
+	case "", MessageBodyPatternTaskAdded, MessageBodyPatternTaskDone, MessageBodyPatternTaskReverted, MessageBodyPatternTaskEdited, MessageBodyPatternFileUploaded:
 	default:
 		return fmt.Errorf("Chatwork result %s body-pattern candidate is invalid", field)
 	}

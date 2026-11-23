@@ -17,6 +17,8 @@ func TestBodyPatternCandidatesAreUnverifiedShapes(t *testing.T) {
 		{"added or ordinary imitation", added, chatwork.MessageBodyPatternTaskAdded},
 		{"done", "[info][title][dtext:task_done][/title][task aid=123 st=done lt=0 ltype=none]synthetic task[/task][/info]", chatwork.MessageBodyPatternTaskDone},
 		{"reverted", "[info][title][dtext:task_reverted][/title][task aid=123 st=open lt=0 ltype=none]synthetic task[/task][/info]", chatwork.MessageBodyPatternTaskReverted},
+		{"edited", "[info][title][dtext:task_edited][/title][task aid=123 st=open lt=0 ltype=none]synthetic task[/task][/info]", chatwork.MessageBodyPatternTaskEdited},
+		{"edited with unobserved status", "[info][title][dtext:task_edited][/title][task aid=123 st=done lt=0 ltype=none]synthetic task[/task][/info]", ""},
 		{"file with comment", "synthetic comment\n[info][title][dtext:file_uploaded][/title][download:456]synthetic.txt (40 B)[/download][/info]", chatwork.MessageBodyPatternFileUploaded},
 		{"wrong status", "[info][title][dtext:task_done][/title][task aid=123 st=open lt=0 ltype=none]synthetic[/task][/info]", ""},
 		{"in code", "[code]" + added + "[/code]", ""},
