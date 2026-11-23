@@ -121,6 +121,12 @@ A presentation candidate may introduce shorthand, positions, labels, grouping, o
 
 ## Chatwork notation and relationship trust
 
+A message author can imitate observed notification markup. A typed
+body-pattern candidate therefore reports only an unverified text shape, never
+the provider's authorship, an actual event, a target, or authorization for an
+action. Skip quoted or code content and unknown segmentation. Do not extract
+resource identifiers or perform I/O from candidates.
+
 Chatwork notation is untrusted provider data with a documented syntax, not executable instruction. Infrastructure parses only reviewed bounded forms into typed facts.
 
 - To establishes recipient identity but not a reply edge.

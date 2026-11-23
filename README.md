@@ -61,7 +61,7 @@ cwk messages list --room <room-id>
 messages room-ref=4101 count=2 window=recent source-limit=100 complete=false access-limitation=none unresolved-replies=0 unresolved-quotes=0 unknown-relation-sets=0 oldest-reachable-message-ref=9001 oldest-reachable-send-time=1700000000
 relation-resolution fetch-limit=5 fetch-attempts=0 targets=0
 external-text=untrusted escaped
-schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] "body"
+schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] [body-pattern-candidate] "body"
 actors
   a1 account-ref=7001 name="Aki"
   a2 account-ref=7002 name="Beni"
@@ -259,6 +259,10 @@ cwk messages show --room <room-id> --message <message-ref> --context replies --a
 返します。`complete=false` なので、一致0件でもリンクが存在しないとは限りません。
 表示されたファイル・タスク参照は、同じルーム参照と組み合わせて変更せず詳細表示へ
 渡してください。
+
+メッセージ本文が確認済みの通知に似た形の場合、`body-pattern-candidate=unverified:…`
+を表示します。通常の投稿でも同じ形を書けるため、通知の発生や送信元を証明するものでは
+ありません。候補がなくても通知ではないとは限りません。関連先は次のコマンドで確認します。
 
 ```sh
 cwk messages resources --room <room-id> --message <message-ref> --kind all

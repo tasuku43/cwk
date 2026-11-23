@@ -79,6 +79,10 @@ func TestRenderChatworkResultWithoutBudgetIsByteIdentical(t *testing.T) {
 func TestRunChatworkMaxBytesUsesOneProviderReadAndPreservesBothContinuations(t *testing.T) {
 	spec := chatworkRuntimeSpec(t, "messages list")
 	providerResult := outputBudgetResult(t, 3, 3000)
+	body := "[info][title][dtext:task_added][/title][task aid=123 st=open lt=0 ltype=none]" + strings.Repeat("x", 2900) + "[/task][/info]"
+	providerResult.Messages[2].Body = body
+	providerResult.Messages[2].BodySegments = &chatwork.MessageBodySegments{Segments: []chatwork.MessageBodySegment{{Kind: chatwork.MessageBodyText, Text: body, SourceEnd: len(body)}}}
+	providerResult.Messages[2].BodyPatternCandidate = chatwork.MessageBodyPatternTaskAdded
 	port := &chatworkRuntimePort{result: func(request chatwork.Request) (chatwork.Result, error) {
 		result := providerResult
 		result.MessageRoom = request.Room
@@ -107,6 +111,7 @@ func TestRunChatworkMaxBytesUsesOneProviderReadAndPreservesBothContinuations(t *
 		" complete=false ",
 		"selection source-count=3 candidate-count=3 start-index=1 count=2 items-per-page=2 next-start-index=3",
 		"#3 103 ",
+		"body-pattern-candidate=unverified:task-added",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("output lacks %q:\n%s", want, got)

@@ -258,8 +258,11 @@ file and task contracts consulted here do not establish a grammar connecting
 notification text to creation, completion or editing events. `messages
 resources` can report bounded file/task associations by their typed message
 references, but those associations do not classify an event or prove its
-action. Unknown notification kinds and links are not guessed from prose or
-formatting tags.
+action. A dedicated test account observed task-added, task-done, task-reverted,
+and file-uploaded body shapes, and an ordinary post reproduced a task-added
+shape exactly. A narrowly scoped optional body-pattern candidate may label
+observed forms as unverified text shapes only. It never establishes a provider
+event, origin, resource reference, or action; unknown shapes remain unlabeled.
 
 After the infrastructure parser returns typed quote metadata, application may
 compare its exact author reference and complete Unix timestamp with messages

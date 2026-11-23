@@ -1,6 +1,6 @@
 messages room-ref=42 count=2 window=recent source-limit=100 complete=false access-limitation=none unresolved-replies=0 unresolved-quotes=1 unknown-relation-sets=0
 external-text=untrusted escaped
-schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] [body-truncated=true original-body-bytes=N] "body"
+schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] [body-pattern-candidate] [body-truncated=true original-body-bytes=N] "body"
 actors
   a1 account-ref=7 name="Aki"
   a2 account-ref=8 name="Bo"

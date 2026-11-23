@@ -405,6 +405,7 @@ func renderMessages(output *strings.Builder, room chatwork.Reference, messages [
 		if message.RelationState == chatwork.MessageRelationsUnknown {
 			fmt.Fprintf(output, " relation-state=unknown")
 		}
+		appendBodyPatternCandidate(output, message.BodyPatternCandidate)
 		body, originalBodyBytes, bodyTruncated := messageBodyForDisplay(message.Body, maxBodyBytes, limitMessageBodies)
 		if bodyTruncated {
 			fmt.Fprintf(output, " body-truncated=true original-body-bytes=%d", originalBodyBytes)
@@ -748,10 +749,17 @@ func renderMessageLineWithOptions(output *strings.Builder, prefix string, messag
 	if len(message.QuoteMatches) > 0 {
 		fmt.Fprintf(output, " quote-candidate=%s", quoteCandidates(message.QuoteMatches))
 	}
+	appendBodyPatternCandidate(output, message.BodyPatternCandidate)
 	if bodyTruncated {
 		fmt.Fprintf(output, " body-truncated=true original-body-bytes=%d", originalBodyBytes)
 	}
 	fmt.Fprintf(output, " body=untrusted:%s\n", quoted(body))
+}
+
+func appendBodyPatternCandidate(output *strings.Builder, candidate chatwork.MessageBodyPatternCandidate) {
+	if candidate != "" {
+		fmt.Fprintf(output, " body-pattern-candidate=%s", candidate)
+	}
 }
 
 func messageBodyForDisplay(body string, maxBodyBytes int, enabled bool) (string, int, bool) {

@@ -799,19 +799,30 @@ type Room struct {
 }
 
 type Message struct {
-	Ref           Reference
-	Room          Reference
-	Sender        Account
-	Body          string
-	BodySegments  *MessageBodySegments
-	SendTime      int64
-	UpdateTime    *int64
-	RelationState MessageRelationState
-	Recipients    []Reference
-	Replies       []Relation
-	Quotes        []Relation
-	QuoteMatches  []MessageQuoteMatch
+	Ref                  Reference
+	Room                 Reference
+	Sender               Account
+	Body                 string
+	BodySegments         *MessageBodySegments
+	BodyPatternCandidate MessageBodyPatternCandidate
+	SendTime             int64
+	UpdateTime           *int64
+	RelationState        MessageRelationState
+	Recipients           []Reference
+	Replies              []Relation
+	Quotes               []Relation
+	QuoteMatches         []MessageQuoteMatch
 }
+
+// MessageBodyPatternCandidate describes an unverified shape of external text.
+type MessageBodyPatternCandidate string
+
+const (
+	MessageBodyPatternTaskAdded    MessageBodyPatternCandidate = "unverified:task-added"
+	MessageBodyPatternTaskDone     MessageBodyPatternCandidate = "unverified:task-done"
+	MessageBodyPatternTaskReverted MessageBodyPatternCandidate = "unverified:task-reverted"
+	MessageBodyPatternFileUploaded MessageBodyPatternCandidate = "unverified:file-uploaded"
+)
 
 // MessageBodySegments retains the order and kind of semantic body content.
 // A nil pointer means the provider notation was not understood completely.
@@ -2099,6 +2110,14 @@ func validateResultAccount(field string, account Account, optional bool) error {
 }
 
 func validateResultMessage(field string, message Message) error {
+	switch message.BodyPatternCandidate {
+	case "", MessageBodyPatternTaskAdded, MessageBodyPatternTaskDone, MessageBodyPatternTaskReverted, MessageBodyPatternFileUploaded:
+	default:
+		return fmt.Errorf("Chatwork result %s body-pattern candidate is invalid", field)
+	}
+	if message.BodyPatternCandidate != "" && (message.BodySegments == nil || message.RelationState != MessageRelationsComplete || len(message.BodySegments.Removed) != 0 || len(message.BodySegments.Segments) != 1 || message.BodySegments.Segments[0].Kind != MessageBodyText || message.BodySegments.Segments[0].SourceStart != 0 || message.BodySegments.Segments[0].SourceEnd != len(message.Body) || message.BodySegments.Segments[0].Text != message.Body) {
+		return fmt.Errorf("Chatwork result %s body-pattern candidate requires complete segmentation", field)
+	}
 	if err := validateResultReference(field, message.Ref, ReferenceMessage, false); err != nil {
 		return err
 	}

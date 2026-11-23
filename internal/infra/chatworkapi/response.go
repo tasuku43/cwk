@@ -454,7 +454,7 @@ func mapMessages(room chatwork.Reference, wire []messageDTO) ([]chatwork.Message
 			return nil, err
 		}
 		recipients, replies, quotes, relationState, segments := parseNotationWithBody(item.Body)
-		messages = append(messages, chatwork.Message{Ref: ref, Room: room, Sender: sender, Body: item.Body, BodySegments: segments, SendTime: item.SendTime, UpdateTime: item.UpdateTime, RelationState: relationState, Recipients: recipients, Replies: replies, Quotes: quotes})
+		messages = append(messages, chatwork.Message{Ref: ref, Room: room, Sender: sender, Body: item.Body, BodySegments: segments, BodyPatternCandidate: bodyPatternCandidate(item.Body, segments), SendTime: item.SendTime, UpdateTime: item.UpdateTime, RelationState: relationState, Recipients: recipients, Replies: replies, Quotes: quotes})
 	}
 	return messages, nil
 }

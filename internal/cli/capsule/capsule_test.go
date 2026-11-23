@@ -29,7 +29,7 @@ func TestREADMEUsesCurrentMessageProjectionSchema(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const schema = `schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] "body"`
+	const schema = `schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] [body-pattern-candidate] "body"`
 	if count := strings.Count(string(readme), schema); count != 1 {
 		t.Fatalf("README current message schema count = %d, want 1", count)
 	}
@@ -62,7 +62,7 @@ func TestRenderFilteredMessagesPreservesSourceSequencesAndSelectionProvenance(t 
 	for _, want := range []string{
 		"messages room-ref=42 count=2 window=recent source-limit=100 complete=false access-limitation=none unresolved-replies=0 unresolved-quotes=1 unknown-relation-sets=0\n",
 		"selection source-count=6 senders=[8] context=replies anchors=[#5]\n",
-		`schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] "body"`,
+		`schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] [body-pattern-candidate] "body"`,
 		`#2 100 a1 1720000000`,
 		`#5 101 a2 1720000010 update-time=1720000010 reply=#2`,
 	} {
@@ -336,7 +336,7 @@ func TestRenderMessageListHoistsScopeTrustAndActorsOnce(t *testing.T) {
 	for label, count := range map[string]int{
 		"room-ref=42":                     1,
 		"external-text=untrusted escaped": 1,
-		"schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] \"body\"": 1,
+		"schema: #sequence message-ref actor sent [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] [body-pattern-candidate] \"body\"": 1,
 		"a1 account-ref=7 name=\"Aki\"": 1,
 		"a2 account-ref=8 name=\"Bo\"":  1,
 	} {

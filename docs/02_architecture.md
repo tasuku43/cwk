@@ -1,5 +1,10 @@
 # Architecture
 
+Observed notification-shaped body patterns belong in the infrastructure's
+typed interpretation, never in presentation. Their optional candidate labels
+are unverified text-shape evidence and cannot create resource references,
+relationships, or external calls.
+
 Chatwork CLI uses four layers, a task-oriented command catalog, typed operation intent, and one composition root. The purpose is to keep product decisions separate from external-system details while giving side effects a narrow, testable path.
 
 ## Dependency direction

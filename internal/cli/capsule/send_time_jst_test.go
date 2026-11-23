@@ -104,7 +104,7 @@ func TestRenderMessagesListJSTIsOptionalAndCoversRowsAndRelationContext(t *testi
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`schema: #sequence message-ref actor sent [send-time-jst] [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] [body-truncated=true original-body-bytes=N] "body"`,
+		`schema: #sequence message-ref actor sent [send-time-jst] [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] [body-pattern-candidate] [body-truncated=true original-body-bytes=N] "body"`,
 		"#1 100 a1 1700000000 send-time-jst=2023-11-15T07:13:20+09:00",
 		"#2 101 a2 1704034800 send-time-jst=2024-01-01T00:00:00+09:00",
 		"relation-context provenance=fetched message-ref=102 room-ref=42 sender-ref=7 sender-name=untrusted:\"Aki\" send-time=9223372036854775807 send-time-jst=unavailable",

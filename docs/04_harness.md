@@ -484,6 +484,12 @@ Command-selection diagnostics test directly observed owned-directory and prefere
   that nearest candidate is `create`, `write`, or `unknown`, no suggestion is
   shown and a farther read is not promoted.
 - No-post-processing agent transcripts fail if a supported task requires `jq`, `grep`, a custom join, raw notation parsing, source inspection, or an exploratory provider call.
+- Message body-pattern candidates require positive synthetic fixtures based on
+  the observed forms, ordinary-post imitation, malformed and ambiguous input,
+  quote/code exclusion, unknown segmentation, unchanged references and body,
+  bounded output, and list/show/context CLI contract tests. A candidate never
+  proves an event or causes I/O. An ordinary post imitating the task-added
+  shape receives the same `unverified:task-added` hint as the observed shape.
 - Presentation competitions pin fixtures, agent/model versions, prompts, repetitions, invocation budgets, answer scoring, token accounting, and latency measurement before candidate implementation.
 - Candidate reports retain per-worktree correctness, next-action/reference, token, tool-step, byte, latency, reviewability, maintenance, benchmark-defect, and audit evidence. A selected presentation receives golden and compatibility tests only after an explicit compatibility decision; an inconclusive benchmark is never relabeled as a win.
 - The frozen Competition 1 runner/scorer is not part of the ongoing gate.

@@ -98,6 +98,11 @@ presentation. Do not let a renderer infer relations or let an adapter choose
 public output. Candidate-specific grammars and helpers must not leak into the
 shared semantic layers.
 
+An observed notification-shaped body may yield an optional typed body-pattern
+candidate, explicitly unverified because an ordinary sender can imitate it.
+Do not treat it as provider origin, an event, a resource reference, or an I/O
+trigger. Skip quoted/code content and unknown segmentation; retain the body.
+
 When a recurring read needs filtering, prefer the smallest finite typed task
 input that can state the supported outcome. Apply it once to the typed bounded
 result in application, clear local-only fields before the provider port, and

@@ -221,6 +221,11 @@ Chatwork data is converted into a typed, provider-independent task result before
 ### Consequences
 
 - Provider wire JSON is not the public domain model.
+- A narrowly observed notification-shaped body may expose an optional typed
+  `body-pattern-candidate`; it is untrusted evidence of a text shape, never a
+  claim that the provider generated a message or that an event occurred. An
+  ordinary user can post the same markup. Missing candidates prove nothing;
+  candidates never create references, relationships, or provider calls.
 - Explicit To, reply, quote, identity, ordering, coverage, and unresolved-reference facts remain distinguishable when relevant to the outcome.
 - Provider-authored access limitation is independent from a bounded window:
   normal zero, partial restriction, full restriction of the requested window,

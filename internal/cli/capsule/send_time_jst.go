@@ -33,7 +33,7 @@ func messageListSchema(limitMessageBodies, includeSendTimeJST bool) string {
 	if includeSendTimeJST {
 		schema.WriteString(` [send-time-jst]`)
 	}
-	schema.WriteString(` [update-time] [reply] [to] [quote] [quote-candidate] [relation-state]`)
+	schema.WriteString(` [update-time] [reply] [to] [quote] [quote-candidate] [relation-state] [body-pattern-candidate]`)
 	if limitMessageBodies {
 		schema.WriteString(` [body-truncated=true original-body-bytes=N]`)
 	}
