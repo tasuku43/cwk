@@ -201,11 +201,13 @@ The test suite has complementary levels:
   offsets, nonpositive values, and int64 overflow before authentication or
   provider calls. Equivalent offset spellings must produce identical request
   limits; existing `--limit-type` values and provider form fields remain exact.
-- `messages resources` tests perform requested files reads before requested
-  room-task reads, match typed same-room message references, retain source count,
-  100-item limit, completeness, and unknown absence independently per source,
-  preserve reusable canonical references, and return no partial result after a
-  failure. Body notation cannot infer resource kind or message existence.
+- `messages resources` tests perform requested files, open-task, then done-task
+  reads, match typed same-room message references, retain count, 100-item
+  limit, completeness, and unknown absence independently per window, preserve
+  duplicate observations across status windows, reuse canonical references,
+  and return no partial result after failure or cancellation. Tests verify two
+  task calls or three all-kind calls, exact query order, and unchanged binding.
+  Body notation cannot infer resource kind or message existence.
 - Text-help navigation tests require one root entry per direct command or
   top-level namespace, catalog-relative ordering within the direct and
   namespace sections, exact namespace membership/counts, no leaf duplication at
@@ -524,7 +526,7 @@ Every strong statement should identify its enforcement path.
 | Retry safety | Timeout/attempt/idempotency validation and adapter contract tests |
 | Task deadline output | Provider field presence and JSON type tests; personal-task list, room-task list and room-task show schemas, canonical reference positions, explicit none/unknown/unavailable states, date/time fixed-JST boundaries, and no additional provider calls |
 | Room-task deadline input | Strict CLI parser and exact-help tests; legacy positive Unix seconds stay unchanged, equivalent whole-second RFC3339 offsets map to one Unix second, and invalid/fractional/offset-free/unknown-offset/nonpositive/overflow inputs make zero auth/provider calls while preserving the provider integer and `limit_type` form contract |
-| Message resource lookup | A fixed expected-command-sequence contract test passes fixture canonical refs unchanged through `chatworkcmd.Service` and the real capsule renderer; it does not run the CLI or observe an agent transcript, so its zero-external-processing budget is not a measurement. The separate `httptest` integration proves exact unfiltered read requests, DTO `message_id` retention, shared caller context/authentication binding, one attempt per source, files-before-room-tasks order, per-source 100-item/incomplete/unknown-absence metadata, 403/429 all-or-error with no partial output, zero writes, and no raw-notation inference. A qualifying agent-readiness transcript requires the production CLI fixture route and a bounded Codex runner to record discovery, command calls, external tools, and writes. |
+| Message resource lookup | A fixed expected-command-sequence contract test passes fixture canonical refs unchanged through `chatworkcmd.Service` and the real capsule renderer; it does not run the CLI or observe an agent transcript, so its zero-external-processing budget is not a measurement. The separate `httptest` integration proves exact files/open/done read requests, DTO `message_id` retention, shared caller context/authentication binding, one attempt per source, files-before-open-before-done order, per-window 100-item/incomplete/unknown-absence metadata, 403/429 all-or-error with no partial output, zero writes, and no raw-notation inference. A qualifying agent-readiness transcript requires the production CLI fixture route and a bounded Codex runner to record discovery, command calls, external tools, and writes. |
 | Chatwork message truthfulness | Status/header matrix, private-summary canary, normal-zero/partial/all/restricted/not-found distinctions, relation unknown/absent tests, and hostile escaped-body list continuity |
 | Chatwork room identity and invite replacement | Same-binding `/me` exact-match tests with zero-POST failures; owner-free room form; pre-auth code/XOR/full-field validation; exact PUT form and regeneration omission tests |
 | Typed message delivery | Ordered unique `--to` refs bounded at 100; exact optional same-room reply target; preflight refs separate from room mutation scope; same-context/same-binding GET-before-POST with no GET when absent; exact official notation prefix plus original-body byte suffix; invalid body-file source proves zero GET/POST, invalid preflight/final expansion proves zero POST, including GET-success/body-overflow integration; exact-form success and lost-POST-response unknown-outcome fixtures |

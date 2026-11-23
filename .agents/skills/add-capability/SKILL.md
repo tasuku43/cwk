@@ -707,8 +707,9 @@ Add the smallest set that proves the capability:
   `--limit-type` independent and unchanged; prove equivalent offset spellings
   produce the same request seconds and exact existing provider form;
 - for `messages resources`, use only typed same-room file/task message
-  references, read requested files before room tasks, expose count/limit/complete
-  and unknown absence per source, preserve canonical follow-up references, and
+  references, read requested files before open then done tasks, expose
+  count/limit/complete and unknown absence per non-atomic status window, retain
+  duplicates across windows, preserve canonical follow-up references, and
   return no partial result after a source failure. Never infer resource kind or
   message existence from body notation;
 - a no-post-processing agent transcript, the historical candidate-C baseline,

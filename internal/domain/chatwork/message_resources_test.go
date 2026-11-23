@@ -19,8 +19,9 @@ func TestMessageResourcesResultBindsExactSelectedSourcesAndPreservesDuplicates(t
 		Files: &FileMessageResourceSource{
 			SourceCount: 2, Coverage: messageResourcesDomainCoverage(), Absence: MessageResourceAbsenceUnknown, Matches: []File{file, file},
 		},
-		Tasks: &RoomTaskMessageResourceSource{
-			SourceCount: 1, Coverage: messageResourcesDomainCoverage(), Absence: MessageResourceAbsenceUnknown, Matches: []WorkTask{task},
+		Tasks: &RoomTaskMessageResourceSources{
+			Open: RoomTaskMessageResourceSource{SourceCount: 1, Coverage: messageResourcesDomainCoverage(), Absence: MessageResourceAbsenceUnknown, Matches: []WorkTask{task}},
+			Done: RoomTaskMessageResourceSource{SourceCount: 0, Coverage: messageResourcesDomainCoverage(), Absence: MessageResourceAbsenceUnknown, Matches: []WorkTask{}},
 		},
 	}}
 	if err := result.ValidateFor(request); err != nil {
@@ -35,7 +36,7 @@ func TestMessageResourcesResultBindsExactSelectedSourcesAndPreservesDuplicates(t
 	}
 	wrongMessage := result
 	wrongMessage.MessageResources = cloneMessageResources(result.MessageResources)
-	wrongMessage.MessageResources.Tasks.Matches[0].Message = otherMessage
+	wrongMessage.MessageResources.Tasks.Open.Matches[0].Message = otherMessage
 	if err := wrongMessage.ValidateFor(request); err == nil {
 		t.Fatal("different-message task match passed validation")
 	}
@@ -59,7 +60,7 @@ func TestMessageResourcesResultBindsExactSelectedSourcesAndPreservesDuplicates(t
 	}
 	completeSource := result
 	completeSource.MessageResources = cloneMessageResources(result.MessageResources)
-	completeSource.MessageResources.Tasks.Coverage.Complete = true
+	completeSource.MessageResources.Tasks.Open.Coverage.Complete = true
 	if err := completeSource.ValidateFor(request); err == nil {
 		t.Fatal("bounded source claimed completeness")
 	}
@@ -107,7 +108,8 @@ func cloneMessageResources(resources *MessageResources) *MessageResources {
 	}
 	if resources.Tasks != nil {
 		tasks := *resources.Tasks
-		tasks.Matches = append([]WorkTask{}, resources.Tasks.Matches...)
+		tasks.Open.Matches = append([]WorkTask{}, resources.Tasks.Open.Matches...)
+		tasks.Done.Matches = append([]WorkTask{}, resources.Tasks.Done.Matches...)
 		clone.Tasks = &tasks
 	}
 	return &clone

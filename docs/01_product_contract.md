@@ -339,14 +339,21 @@ literal `absent`; only a canonical value may be reused as command input.
 is a bounded exact-reference action over the existing room
 file and room-task collections. It returns every row whose typed `Message`
 reference and room reference both equal the supplied canonical references,
-preserving source order and duplicate rows. `all` reads files before room
-tasks. Each selected source reports its pre-filter count, the fixed limit 100,
+preserving source order and duplicate rows. `all` reads files, then open tasks,
+then completed tasks. The task status windows are separate, sequential and
+not atomic: a task can occur in both or neither if its status changes during
+the reads. The output has distinct `room-tasks status=open` and `room-tasks
+status=done` records, retaining the same canonical reference in both if both
+reads returned it. Neither bucket establishes its current status. Each selected
+source reports its pre-filter count, the fixed per-window limit 100,
 `complete=false`, `absence=unknown`, the number of matches, and every matching
 canonical resource reference. `absence=unknown` means that zero matches in a
 bounded source do not prove no link exists; the task makes no claim that the
 message itself exists. The displayed file/task reference and exact room
 reference pass unchanged to `files show` or `room-tasks show`. Message body
 notation, names, time, and prose do not establish these links.
+Replacing the former single task source with separate `status=open` and
+`status=done` records is an explicit pre-1.0 output compatibility change.
 
 ## Future presentation-selection lifecycle
 

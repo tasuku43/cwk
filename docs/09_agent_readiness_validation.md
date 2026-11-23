@@ -106,13 +106,16 @@ replays that expected sequence directly through `chatworkcmd.Service` with a
 synthetic port and the real capsule renderer. It checks the exact canonical
 file/task refs can be passed unchanged to their show requests, each show result
 confirms the typed message link, source bounds and unknown absence are
-preserved, and the four intended read tasks use one context and binding. This
+preserved, and the five provider reads use one context and binding. This
 is a fixed application-level sequence test, not an observed agent transcript:
 it does not run the CLI parser/routing, ask an agent to discover commands, or
 observe whether an agent used external post-processing. Its zero
 external-processing and zero-write budget fields are expectations, not
-measurements. The `httptest` integration independently verifies four read-only
-HTTP requests and all-or-error behavior. A later exploratory run used a fixture-backed child executable built from a source copy and a fresh agent. The listed 522 source entries were checked before and after the run; this does not prove an atomic or immutable snapshot. It discovered the resource and detail commands, reused the displayed references, and returned the expected facts. Four help calls and three task calls were recorded, with four synthetic provider reads and zero fixture writes. The agent also reported two parallel help calls rejected by the fixture journal lock; those failures were not captured by the journal. The run did not independently observe all agent tools, isolate the agent from host resources, or record token usage, so it is limited qualitative evidence, not a fully audited or comparative measurement. The evidence and limitations are recorded in the retained message-resource readiness evidence packet.
+measurements. The `httptest` integration independently verifies the read-only
+HTTP requests and all-or-error behavior. The current resource operation reads
+open and done task windows separately, so the same complete sequence now uses
+five provider reads rather than four; the task windows are non-atomic and
+preserve duplicate observations. A later exploratory run used a fixture-backed child executable built from a source copy and a fresh agent. The listed 522 source entries were checked before and after the run; this does not prove an atomic or immutable snapshot. It discovered the resource and detail commands, reused the displayed references, and returned the expected facts. Four help calls and three task calls were recorded, with four synthetic provider reads and zero fixture writes under the earlier single-task-window implementation. The agent also reported two parallel help calls rejected by the fixture journal lock; those failures were not captured by the journal. The run did not independently observe all agent tools, isolate the agent from host resources, or record token usage, so it is limited qualitative evidence, not a fully audited or comparative measurement. The evidence and limitations are recorded in the retained message-resource readiness evidence packet.
 
 Scoring compares answers with the shared key. Presentation-specific explanations are not accepted as substitutes for semantic correctness.
 

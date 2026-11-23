@@ -181,7 +181,9 @@ room exactly with the caller's inputs. It does not inspect message bodies,
 `[info]`/`[dtext]`/`[download]` notation, names, timestamps, or prose to create
 an attachment/task event. Every selected collection remains bounded and
 incomplete, so no matches are reported as `absence=unknown`; any source fault
-suppresses the combined output rather than exposing partial results.
+suppresses the combined output rather than exposing partial results. Open and
+done task windows are separate sequential observations, not an atomic view;
+the same reference may occur in both or neither during concurrent changes.
 
 ## Controlled execution boundary
 

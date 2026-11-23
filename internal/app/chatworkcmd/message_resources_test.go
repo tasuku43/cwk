@@ -61,6 +61,7 @@ func TestMessageResourcesReadsSelectedSourcesAndFiltersExactSameRoomReferences(t
 	port := &messageResourcesPort{steps: []messageResourcesStep{
 		{task: chatwork.TaskFilesList, result: chatwork.Result{Task: chatwork.TaskFilesList, Coverage: messageResourcesCoverage(), Files: files}},
 		{task: chatwork.TaskRoomTasksList, result: chatwork.Result{Task: chatwork.TaskRoomTasksList, Coverage: messageResourcesCoverage(), Tasks: tasks}},
+		{task: chatwork.TaskRoomTasksList, result: chatwork.Result{Task: chatwork.TaskRoomTasksList, Coverage: messageResourcesCoverage(), Tasks: tasks}},
 	}}
 	binding := testBinding(t)
 	ctx := context.WithValue(context.Background(), messageResourcesContextKey{}, "same-context")
@@ -71,11 +72,11 @@ func TestMessageResourcesReadsSelectedSourcesAndFiltersExactSameRoomReferences(t
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(port.requests) != 2 || port.requests[0].Task != chatwork.TaskFilesList || port.requests[1].Task != chatwork.TaskRoomTasksList {
+	if len(port.requests) != 3 || port.requests[0].Task != chatwork.TaskFilesList || port.requests[1].Status != "open" || port.requests[2].Status != "done" {
 		t.Fatalf("source request order = %+v", port.requests)
 	}
 	for index, request := range port.requests {
-		if request.Room != room || request.Message != (chatwork.Reference{}) || request.Account != (chatwork.Reference{}) || request.AssignedBy != (chatwork.Reference{}) || request.Status != "" {
+		if request.Room != room || request.Message != (chatwork.Reference{}) || request.Account != (chatwork.Reference{}) || request.AssignedBy != (chatwork.Reference{}) {
 			t.Errorf("source %d received filters or wrong scope: %+v", index, request)
 		}
 		if port.contexts[index] != ctx || port.bindings[index] != binding {
@@ -90,9 +91,12 @@ func TestMessageResourcesReadsSelectedSourcesAndFiltersExactSameRoomReferences(t
 		resources.Files.Absence != chatwork.MessageResourceAbsenceUnknown || len(resources.Files.Matches) != 2 || resources.Files.Matches[0].Ref.Value != "501" || resources.Files.Matches[1].Ref.Value != "501" {
 		t.Fatalf("file resource matches/source = %+v", resources.Files)
 	}
-	if resources.Tasks.SourceCount != 3 || resources.Tasks.Coverage.Limit != 100 || resources.Tasks.Coverage.Complete ||
-		resources.Tasks.Absence != chatwork.MessageResourceAbsenceUnknown || len(resources.Tasks.Matches) != 1 || resources.Tasks.Matches[0].Ref.Value != "601" {
+	if resources.Tasks.Open.SourceCount != 3 || resources.Tasks.Open.Coverage.Limit != 100 || resources.Tasks.Open.Coverage.Complete ||
+		resources.Tasks.Open.Absence != chatwork.MessageResourceAbsenceUnknown || len(resources.Tasks.Open.Matches) != 1 || resources.Tasks.Open.Matches[0].Ref.Value != "601" {
 		t.Fatalf("room-task resource matches/source = %+v", resources.Tasks)
+	}
+	if len(resources.Tasks.Done.Matches) != 1 || resources.Tasks.Done.Matches[0].Ref != resources.Tasks.Open.Matches[0].Ref {
+		t.Fatalf("duplicate observation across status windows not retained: %+v", resources.Tasks)
 	}
 	if result.ValidateFor(chatwork.Request{Task: chatwork.TaskMessagesResources, Room: room, Message: message, MessageResourcesKind: chatwork.MessageResourceAll}) != nil {
 		t.Fatal("application result does not validate for its exact request")
@@ -117,13 +121,20 @@ func TestMessageResourcesReadsOnlySelectedSourceAndPreservesEmptyMatches(t *test
 				result = chatwork.Result{Task: test.task, Coverage: messageResourcesCoverage(), Tasks: []chatwork.WorkTask{messageResourcesTask(t, room, relationshipReference(t, chatwork.ReferenceMessage, "200"), "601", "unrelated")}}
 			}
 			port := &messageResourcesPort{steps: []messageResourcesStep{{task: test.task, result: result}}}
+			if test.kind == chatwork.MessageResourceTasks {
+				port.steps = append(port.steps, messageResourcesStep{task: test.task, result: result})
+			}
 			got, err := New(port).Execute(context.Background(), testBinding(t), chatwork.Request{
 				Task: chatwork.TaskMessagesResources, Room: room, Message: message, MessageResourcesKind: test.kind,
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(port.requests) != 1 || port.requests[0].Task != test.task {
+			wantCalls := 1
+			if test.kind == chatwork.MessageResourceTasks {
+				wantCalls = 2
+			}
+			if len(port.requests) != wantCalls || port.requests[0].Task != test.task {
 				t.Fatalf("selected source requests = %+v", port.requests)
 			}
 			if got.MessageResources == nil || got.MessageResources.Kind != test.kind {
@@ -133,7 +144,7 @@ func TestMessageResourcesReadsOnlySelectedSourceAndPreservesEmptyMatches(t *test
 				if got.MessageResources.Files == nil || got.MessageResources.Files.Matches == nil || len(got.MessageResources.Files.Matches) != 0 || got.MessageResources.Tasks != nil {
 					t.Fatalf("empty file matches are not explicit or unselected tasks appeared: %+v", got.MessageResources)
 				}
-			} else if got.MessageResources.Tasks == nil || got.MessageResources.Tasks.Matches == nil || len(got.MessageResources.Tasks.Matches) != 0 || got.MessageResources.Files != nil {
+			} else if got.MessageResources.Tasks == nil || got.MessageResources.Tasks.Open.Matches == nil || got.MessageResources.Tasks.Done.Matches == nil || len(got.MessageResources.Tasks.Open.Matches) != 0 || len(got.MessageResources.Tasks.Done.Matches) != 0 || got.MessageResources.Files != nil {
 				t.Fatalf("empty task matches are not explicit or unselected files appeared: %+v", got.MessageResources)
 			}
 		})
@@ -188,6 +199,22 @@ func TestMessageResourcesCancellationStopsBeforeNextSource(t *testing.T) {
 	})
 	structured, ok := fault.PublicCopy(err)
 	if !ok || structured.Code != "operation_canceled" || result.Task != "" || len(port.requests) != 1 {
+		t.Fatalf("result/error/requests = %+v / %v / %+v", result, err, port.requests)
+	}
+}
+
+func TestMessageResourcesCancellationBetweenTaskWindowsReturnsNoPartialResult(t *testing.T) {
+	room := relationshipReference(t, chatwork.ReferenceRoom, "42")
+	message := relationshipReference(t, chatwork.ReferenceMessage, "100")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	port := &messageResourcesPort{
+		steps:  []messageResourcesStep{{task: chatwork.TaskRoomTasksList, result: chatwork.Result{Task: chatwork.TaskRoomTasksList, Coverage: messageResourcesCoverage(), Tasks: []chatwork.WorkTask{}}}},
+		cancel: cancel,
+	}
+	result, err := New(port).Execute(ctx, testBinding(t), chatwork.Request{Task: chatwork.TaskMessagesResources, Room: room, Message: message, MessageResourcesKind: chatwork.MessageResourceTasks})
+	structured, ok := fault.PublicCopy(err)
+	if !ok || structured.Code != "operation_canceled" || result.Task != "" || result.MessageResources != nil || len(port.requests) != 1 || port.requests[0].Status != "open" {
 		t.Fatalf("result/error/requests = %+v / %v / %+v", result, err, port.requests)
 	}
 }

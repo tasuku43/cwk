@@ -27,7 +27,7 @@ func TestMessagesResourcesCLIUsesExactReferencesAndPrintsBoundedSources(t *testi
 			}
 			return chatwork.Result{Task: request.Task, Coverage: resourceCoverage(), Files: []chatwork.File{file}}, nil
 		case chatwork.TaskRoomTasksList:
-			if request.Room != room || request.Message != (chatwork.Reference{}) || request.Status != "" {
+			if request.Room != room || request.Message != (chatwork.Reference{}) || (request.Status != "open" && request.Status != "done") {
 				t.Fatalf("room-task source request = %+v", request)
 			}
 			return chatwork.Result{Task: request.Task, Coverage: resourceCoverage(), Tasks: []chatwork.WorkTask{task}}, nil
@@ -41,13 +41,14 @@ func TestMessagesResourcesCLIUsesExactReferencesAndPrintsBoundedSources(t *testi
 	if code != ExitOK {
 		t.Fatalf("exit = %d, stderr = %s", code, stderr.String())
 	}
-	if authenticator.calls != 1 || port.calls != 2 || len(port.requests) != 2 ||
-		port.requests[0].Task != chatwork.TaskFilesList || port.requests[1].Task != chatwork.TaskRoomTasksList {
+	if authenticator.calls != 1 || port.calls != 3 || len(port.requests) != 3 ||
+		port.requests[0].Task != chatwork.TaskFilesList || port.requests[1].Status != "open" || port.requests[2].Status != "done" {
 		t.Fatalf("auth/provider calls = %d/%d requests=%+v", authenticator.calls, port.calls, port.requests)
 	}
 	want := "message-resources room-ref=42 message-ref=100 kind=all\n" +
 		"files source-count=1 limit=100 complete=false absence=unknown matched=1\n  file-ref=501\n" +
-		"room-tasks source-count=1 limit=100 complete=false absence=unknown matched=1\n  task-ref=601\n"
+		"room-tasks status=open source-count=1 limit=100 complete=false absence=unknown matched=1\n  task-ref=601\n" +
+		"room-tasks status=done source-count=1 limit=100 complete=false absence=unknown matched=1\n  task-ref=601\n"
 	if stdout.String() != want {
 		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
 	}

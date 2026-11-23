@@ -142,13 +142,14 @@ For message update timestamps, retain absence or null distinctly from a numeric 
 Chatwork's first implementation chooses no automatic transport retry: every read and mutation has `MaxAttempts: 1`. Metadata, reads, and non-upload mutations have a 20-second request timeout; upload has 60 seconds. A successful provider body is limited to 8 MiB and an error body to 64 KiB. The application/CLI boundary limits a complete output to 16 MiB and an aggregate list to 10,000 items; upload file input is limited to 5 MiB. A message create/update body is independently limited to nonempty valid UTF-8 of at most 65,535 bytes. `GET /my/tasks`, `GET /rooms/{room_id}/messages`, `GET /rooms/{room_id}/tasks`, `GET /rooms/{room_id}/files`, and `GET /incoming_requests` retain the provider's documented maximum of 100 items instead of using the larger aggregate ceiling. Crossing any bound yields no partial successful result; in particular, a message response above its declared coverage fails before local selection can hide it.
 
 `messages resources` composes those existing `GET /rooms/{room_id}/files` and
-`GET /rooms/{room_id}/tasks` reads without adding a route or query filter. It
-issues only the selected source reads, sequentially in files-then-tasks order
-for `--kind all`, with the same validated binding and caller context. Each
-response retains its 100-item provider window; application joins only exact
+`GET /rooms/{room_id}/tasks` reads. It issues only the selected source reads,
+sequentially in files, `status=open`, then `status=done` order for `--kind all`,
+with the same validated binding and caller context. Each response retains its
+own 100-item provider window; application joins only exact
 same-room typed `message_id` values. Any selected source fault or cancellation
 fails the whole task without partial output, and its false completeness does
-not prove absence.
+not prove absence. Status windows are not atomic: a task transitioning between
+reads can appear in both or neither; matches stay in their respective windows.
 
 `messages send` and `messages update` require exactly one of literal `--body`
 or `--body-file`; the literal `-` selects injected stdin. The CLI consumes

@@ -924,9 +924,14 @@ func renderMessageResources(output *strings.Builder, resources chatwork.MessageR
 		}
 	}
 	if resources.Tasks != nil {
-		line(output, "room-tasks source-count=%d limit=%d complete=%t absence=%s matched=%d", resources.Tasks.SourceCount, resources.Tasks.Coverage.Limit, resources.Tasks.Coverage.Complete, resources.Tasks.Absence, len(resources.Tasks.Matches))
-		for _, task := range resources.Tasks.Matches {
-			line(output, "  task-ref=%s", ref(task.Ref))
+		for _, window := range []struct {
+			status string
+			source chatwork.RoomTaskMessageResourceSource
+		}{{"open", resources.Tasks.Open}, {"done", resources.Tasks.Done}} {
+			line(output, "room-tasks status=%s source-count=%d limit=%d complete=%t absence=%s matched=%d", window.status, window.source.SourceCount, window.source.Coverage.Limit, window.source.Coverage.Complete, window.source.Absence, len(window.source.Matches))
+			for _, task := range window.source.Matches {
+				line(output, "  task-ref=%s", ref(task.Ref))
+			}
 		}
 	}
 }
@@ -1197,7 +1202,7 @@ func validateReferences(result chatwork.Result) error {
 			}
 		}
 		if result.MessageResources.Tasks != nil {
-			for _, task := range result.MessageResources.Tasks.Matches {
+			for _, task := range append(append([]chatwork.WorkTask(nil), result.MessageResources.Tasks.Open.Matches...), result.MessageResources.Tasks.Done.Matches...) {
 				for _, value := range []chatwork.Reference{task.Ref, task.Room.Ref, task.Account.Ref, task.Account.Room, task.AssignedBy.Ref, task.AssignedBy.Room, task.Message} {
 					if err := add(value); err != nil {
 						return err

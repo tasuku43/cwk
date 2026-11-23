@@ -40,26 +40,28 @@ func (s *Service) executeMessageResources(ctx context.Context, binding authn.Bin
 		}
 	}
 	if request.MessageResourcesKind == chatwork.MessageResourceTasks || request.MessageResourcesKind == chatwork.MessageResourceAll {
-		providerRequest := chatwork.Request{Task: chatwork.TaskRoomTasksList, Room: request.Room}
-		source, err := s.executeProvider(ctx, binding, providerRequest)
-		if err != nil {
-			return chatwork.Result{}, err
-		}
-		if err := validateResourceSourceBound("room tasks", len(source.Tasks), source.Coverage); err != nil {
-			return chatwork.Result{}, err
-		}
-		matches := make([]chatwork.WorkTask, 0, len(source.Tasks))
-		for _, task := range source.Tasks {
-			if task.Room.Ref == request.Room && task.Message == request.Message {
-				matches = append(matches, task)
+		windows := &chatwork.RoomTaskMessageResourceSources{}
+		for _, window := range []struct {
+			status string
+			target *chatwork.RoomTaskMessageResourceSource
+		}{{"open", &windows.Open}, {"done", &windows.Done}} {
+			providerRequest := chatwork.Request{Task: chatwork.TaskRoomTasksList, Room: request.Room, Status: window.status}
+			source, err := s.executeProvider(ctx, binding, providerRequest)
+			if err != nil {
+				return chatwork.Result{}, err
 			}
+			if err := validateResourceSourceBound("room tasks "+window.status, len(source.Tasks), source.Coverage); err != nil {
+				return chatwork.Result{}, err
+			}
+			matches := make([]chatwork.WorkTask, 0, len(source.Tasks))
+			for _, task := range source.Tasks {
+				if task.Room.Ref == request.Room && task.Message == request.Message {
+					matches = append(matches, task)
+				}
+			}
+			*window.target = chatwork.RoomTaskMessageResourceSource{SourceCount: len(source.Tasks), Coverage: source.Coverage, Absence: chatwork.MessageResourceAbsenceUnknown, Matches: matches}
 		}
-		resources.Tasks = &chatwork.RoomTaskMessageResourceSource{
-			SourceCount: len(source.Tasks),
-			Coverage:    source.Coverage,
-			Absence:     chatwork.MessageResourceAbsenceUnknown,
-			Matches:     matches,
-		}
+		resources.Tasks = windows
 	}
 	result := chatwork.Result{
 		Task:             chatwork.TaskMessagesResources,

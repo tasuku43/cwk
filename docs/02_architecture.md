@@ -200,9 +200,9 @@ For Chatwork output, including relationship-aware message results and the curren
   `--around` reuse their existing recent read. Quote matching creates no reply
   edge and spends no provider-call budget.
 - For `messages resources`, application runs only the selected existing file
-  and room-task list tasks, in files-then-room-tasks order for `all`, passing
-  the caller context and validated authentication binding unchanged. Each
-  source request contains only the exact room scope. It filters typed records
+  and room-task list tasks: files, open tasks, then done tasks for `all`, passing
+  the caller context and validated authentication binding unchanged. Task
+  requests additionally carry the exact status. It filters typed records
   by exact same-room `Message` reference, preserves all provider-order matches,
   and aborts the whole result if any selected source fails. It neither fetches
   the message nor parses body notation.

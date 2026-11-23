@@ -37,6 +37,12 @@ type RoomTaskMessageResourceSource struct {
 	Matches     []WorkTask
 }
 
+// RoomTaskMessageResourceSources keeps the non-atomic status windows apart.
+type RoomTaskMessageResourceSources struct {
+	Open RoomTaskMessageResourceSource
+	Done RoomTaskMessageResourceSource
+}
+
 // MessageResources is the typed result of the message-to-resource task. It
 // contains only explicit file/task message references in the exact room and
 // does not imply that the message itself exists or that the source is complete.
@@ -45,7 +51,7 @@ type MessageResources struct {
 	Message Reference
 	Kind    MessageResourceKind
 	Files   *FileMessageResourceSource
-	Tasks   *RoomTaskMessageResourceSource
+	Tasks   *RoomTaskMessageResourceSources
 }
 
 func validMessageResourceKind(kind MessageResourceKind) bool {
@@ -93,7 +99,10 @@ func validateMessageResources(resources MessageResources) error {
 		}
 	}
 	if resources.Tasks != nil {
-		if err := validateRoomTaskMessageResourceSource(resources.Room, resources.Message, *resources.Tasks); err != nil {
+		if err := validateRoomTaskMessageResourceSource(resources.Room, resources.Message, resources.Tasks.Open); err != nil {
+			return err
+		}
+		if err := validateRoomTaskMessageResourceSource(resources.Room, resources.Message, resources.Tasks.Done); err != nil {
 			return err
 		}
 	}

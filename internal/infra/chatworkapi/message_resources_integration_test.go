@@ -17,7 +17,7 @@ import (
 	"github.com/tasuku43/cwk/internal/domain/operation"
 )
 
-func TestMessageResourcesUsesSelectedExactUnfilteredRoomEndpoints(t *testing.T) {
+func TestMessageResourcesUsesSelectedExactStatusWindows(t *testing.T) {
 	for _, test := range []struct {
 		kind          chatwork.MessageResourceKind
 		wantRoutes    []string
@@ -25,22 +25,19 @@ func TestMessageResourcesUsesSelectedExactUnfilteredRoomEndpoints(t *testing.T) 
 		wantRoomTasks bool
 	}{
 		{kind: chatwork.MessageResourceFiles, wantRoutes: []string{"/rooms/42/files"}, wantFiles: true},
-		{kind: chatwork.MessageResourceTasks, wantRoutes: []string{"/rooms/42/tasks"}, wantRoomTasks: true},
-		{kind: chatwork.MessageResourceAll, wantRoutes: []string{"/rooms/42/files", "/rooms/42/tasks"}, wantFiles: true, wantRoomTasks: true},
+		{kind: chatwork.MessageResourceTasks, wantRoutes: []string{"/rooms/42/tasks?status=open", "/rooms/42/tasks?status=done"}, wantRoomTasks: true},
+		{kind: chatwork.MessageResourceAll, wantRoutes: []string{"/rooms/42/files", "/rooms/42/tasks?status=open", "/rooms/42/tasks?status=done"}, wantFiles: true, wantRoomTasks: true},
 	} {
 		t.Run(string(test.kind), func(t *testing.T) {
 			var operations []string
 			var writes int
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
-				operations = append(operations, request.Method+" "+request.URL.Path)
+				operations = append(operations, request.Method+" "+request.URL.RequestURI())
 				if request.Method != http.MethodGet {
 					writes++
 					t.Errorf("message resources wrote to provider: %s %s", request.Method, request.URL.Path)
 				}
-				if request.URL.RawQuery != "" || len(request.URL.Query()) != 0 {
-					t.Errorf("source request has a filter: %s?%s", request.URL.Path, request.URL.RawQuery)
-				}
-				if request.RequestURI != request.URL.Path || request.ContentLength != 0 {
+				if request.ContentLength != 0 {
 					t.Errorf("source request is not an exact body-free GET: URI=%q length=%d", request.RequestURI, request.ContentLength)
 				}
 				if request.Header.Get("x-chatworktoken") != syntheticToken || request.Header.Get("Authorization") != "" {
@@ -54,6 +51,10 @@ func TestMessageResourcesUsesSelectedExactUnfilteredRoomEndpoints(t *testing.T) 
 {"file_id":502,"account":{"account_id":8,"name":"Beni"},"message_id":"101","filename":"different-message.txt","filesize":34,"upload_time":2}
 ]`))
 				case "/rooms/42/tasks":
+					if request.URL.Query().Get("status") == "done" {
+						_, _ = w.Write([]byte(`[{"task_id":601,"account":{"account_id":9},"assigned_by_account":{"account_id":10},"message_id":"100","body":"linked task","status":"done","limit_time":1,"limit_type":"time"}]`))
+						return
+					}
 					_, _ = w.Write([]byte(`[
 {"task_id":601,"account":{"account_id":9,"name":"Chika"},"assigned_by_account":{"account_id":10,"name":"Dora"},"message_id":"100","body":"linked task","status":"open","limit_time":1,"limit_type":"time"},
 {"task_id":602,"account":{"account_id":11,"name":"Ema"},"assigned_by_account":{"account_id":12,"name":"Fumi"},"message_id":"101","body":"different-message task","status":"open","limit_time":1,"limit_type":"time"}
@@ -109,8 +110,8 @@ func TestMessageResourcesUsesSelectedExactUnfilteredRoomEndpoints(t *testing.T) 
 				t.Fatalf("unselected files source appeared: %+v", resources.Files)
 			}
 			if test.wantRoomTasks {
-				if resources.Tasks == nil || resources.Tasks.SourceCount != 2 || resources.Tasks.Coverage.Limit != 100 || resources.Tasks.Coverage.Complete || resources.Tasks.Absence != chatwork.MessageResourceAbsenceUnknown ||
-					len(resources.Tasks.Matches) != 1 || resources.Tasks.Matches[0].Ref.Value != "601" || resources.Tasks.Matches[0].Message.Value != "100" {
+				if resources.Tasks == nil || resources.Tasks.Open.SourceCount != 2 || resources.Tasks.Open.Coverage.Limit != 100 || resources.Tasks.Open.Coverage.Complete || resources.Tasks.Open.Absence != chatwork.MessageResourceAbsenceUnknown ||
+					len(resources.Tasks.Open.Matches) != 1 || resources.Tasks.Open.Matches[0].Ref.Value != "601" || resources.Tasks.Open.Matches[0].Message.Value != "100" || resources.Tasks.Open.Matches[0].Status != "open" || len(resources.Tasks.Done.Matches) != 1 || resources.Tasks.Done.Matches[0].Ref.Value != "601" || resources.Tasks.Done.Matches[0].Status != "done" {
 					t.Fatalf("room-task DTO message_id did not survive the exact join: %+v", resources.Tasks)
 				}
 			} else if resources.Tasks != nil {
@@ -132,24 +133,22 @@ func TestMessageResources403And429AbortWithoutPartialRenderedOutputOrWrites(t *t
 		wantOperations []string
 	}{
 		{name: "files forbidden", failRoute: "/rooms/42/files", status: http.StatusForbidden, wantCode: "chatwork_permission_denied", wantOperations: []string{"GET /rooms/42/files"}},
-		{name: "room tasks rate limited", failRoute: "/rooms/42/tasks", status: http.StatusTooManyRequests, wantCode: "chatwork_rate_limited", wantOperations: []string{"GET /rooms/42/files", "GET /rooms/42/tasks"}},
+		{name: "open tasks rate limited", failRoute: "/rooms/42/tasks?status=open", status: http.StatusTooManyRequests, wantCode: "chatwork_rate_limited", wantOperations: []string{"GET /rooms/42/files", "GET /rooms/42/tasks?status=open"}},
+		{name: "done tasks rate limited", failRoute: "/rooms/42/tasks?status=done", status: http.StatusTooManyRequests, wantCode: "chatwork_rate_limited", wantOperations: []string{"GET /rooms/42/files", "GET /rooms/42/tasks?status=open", "GET /rooms/42/tasks?status=done"}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			var operations []string
 			var writes int
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
-				operations = append(operations, request.Method+" "+request.URL.Path)
+				operations = append(operations, request.Method+" "+request.URL.RequestURI())
 				if request.Method != http.MethodGet {
 					writes++
 				}
-				if request.URL.RawQuery != "" || len(request.URL.Query()) != 0 {
-					t.Errorf("source request contains filters: %s", request.URL.String())
-				}
-				if request.RequestURI != request.URL.Path || request.ContentLength != 0 {
+				if request.ContentLength != 0 {
 					t.Errorf("source request is not an exact body-free GET: URI=%q length=%d", request.RequestURI, request.ContentLength)
 				}
 				w.Header().Set("Content-Type", "application/json")
-				if request.URL.Path == test.failRoute {
+				if request.URL.RequestURI() == test.failRoute {
 					w.WriteHeader(test.status)
 					_, _ = w.Write([]byte(`{"errors":["private-provider-error-canary"]}`))
 					return

@@ -69,12 +69,12 @@ func TestMessagesResourcesCatalogDeclaresExactTypedInputsAndShowReferences(t *te
 	for _, field := range resources.Agent.Output.Fields {
 		fields[field.Name] = field
 	}
-	for field, referenceKind := range map[string]string{"room_ref": string(chatwork.ReferenceRoom), "message_ref": string(chatwork.ReferenceMessage), "file_ref": string(chatwork.ReferenceFile), "task_ref": string(chatwork.ReferenceTask)} {
+	for field, referenceKind := range map[string]string{"room_ref": string(chatwork.ReferenceRoom), "message_ref": string(chatwork.ReferenceMessage), "file_ref": string(chatwork.ReferenceFile), "open_task_ref": string(chatwork.ReferenceTask), "done_task_ref": string(chatwork.ReferenceTask)} {
 		if fields[field].ReferenceKind != referenceKind {
 			t.Errorf("%s reference kind = %q, want %q", field, fields[field].ReferenceKind, referenceKind)
 		}
 	}
-	if fields["file_ref"].Type != OutputFieldTypeArray || fields["task_ref"].Type != OutputFieldTypeArray || resources.Agent.Output.Completeness != OutputCompletenessComplete {
+	if fields["file_ref"].Type != OutputFieldTypeArray || (fields["open_task_ref"].Type != OutputFieldTypeArray || fields["done_task_ref"].Type != OutputFieldTypeArray) || resources.Agent.Output.Completeness != OutputCompletenessComplete {
 		t.Fatalf("resource result contract = %+v", resources.Agent.Output)
 	}
 	if _, _, err := DefaultCatalog().ActiveView([]string{"rooms list", "messages resources"}); err == nil || !strings.Contains(err.Error(), `input "--message" requires`) {

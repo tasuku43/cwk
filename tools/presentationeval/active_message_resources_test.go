@@ -29,6 +29,9 @@ func (p *messageResourcesExpectedSequencePort) Execute(ctx context.Context, bind
 	case chatwork.TaskFilesList:
 		return p.fixture.FilesSource, nil
 	case chatwork.TaskRoomTasksList:
+		if request.Status == "done" {
+			return chatwork.Result{Task: chatwork.TaskRoomTasksList, Coverage: p.fixture.TasksSource.Coverage, Tasks: []chatwork.WorkTask{}}, nil
+		}
 		return p.fixture.TasksSource, nil
 	case chatwork.TaskFilesShow:
 		return p.fixture.FileShow, nil
@@ -74,7 +77,15 @@ func TestActiveMessageResourcesFixtureHasPresentationIndependentAnswerKey(t *tes
 			Absence     string   `json:"absence"`
 			Matched     int      `json:"matched"`
 			Refs        []string `json:"task_refs"`
-		} `json:"tasks"`
+		} `json:"open_tasks"`
+		DoneTasks struct {
+			SourceCount int      `json:"source_count"`
+			Limit       int      `json:"limit"`
+			Complete    bool     `json:"complete"`
+			Absence     string   `json:"absence"`
+			Matched     int      `json:"matched"`
+			Refs        []string `json:"task_refs"`
+		} `json:"done_tasks"`
 		Verified struct {
 			FileShow struct {
 				RoomRef    string `json:"room_ref"`
@@ -95,11 +106,14 @@ func TestActiveMessageResourcesFixtureHasPresentationIndependentAnswerKey(t *tes
 		t.Fatal(err)
 	}
 	resources := fixture.Resources.MessageResources
+	if answer.DoneTasks.SourceCount != 0 || answer.DoneTasks.Limit != 100 || answer.DoneTasks.Complete || answer.DoneTasks.Absence != "unknown" || answer.DoneTasks.Matched != 0 || len(answer.DoneTasks.Refs) != 0 {
+		t.Fatalf("done task window answer = %+v", answer.DoneTasks)
+	}
 	if answer.RoomRef != fixture.Room.Value || answer.MessageRef != fixture.Message.Value || answer.Kind != "all" ||
 		answer.Files.SourceCount != len(fixture.FilesSource.Files) || answer.Files.Limit != 100 || answer.Files.Complete || answer.Files.Absence != "unknown" || answer.Files.Matched != 1 ||
 		!reflect.DeepEqual(answer.Files.Refs, []string{resources.Files.Matches[0].Ref.Value}) ||
 		answer.Tasks.SourceCount != len(fixture.TasksSource.Tasks) || answer.Tasks.Limit != 100 || answer.Tasks.Complete || answer.Tasks.Absence != "unknown" || answer.Tasks.Matched != 1 ||
-		!reflect.DeepEqual(answer.Tasks.Refs, []string{resources.Tasks.Matches[0].Ref.Value}) ||
+		!reflect.DeepEqual(answer.Tasks.Refs, []string{resources.Tasks.Open.Matches[0].Ref.Value}) ||
 		answer.Verified.FileShow.RoomRef != fixture.Room.Value || answer.Verified.FileShow.FileRef != fixture.FileShow.Files[0].Ref.Value || answer.Verified.FileShow.MessageRef != fixture.Message.Value || answer.Verified.FileShow.Name != fixture.FileShow.Files[0].Name ||
 		answer.Verified.RoomTaskShow.RoomRef != fixture.Room.Value || answer.Verified.RoomTaskShow.TaskRef != fixture.TaskShow.Tasks[0].Ref.Value || answer.Verified.RoomTaskShow.MessageRef != fixture.Message.Value || answer.Verified.RoomTaskShow.Body != fixture.TaskShow.Tasks[0].Body || answer.Verified.RoomTaskShow.Status != fixture.TaskShow.Tasks[0].Status {
 		t.Fatalf("message resources answer key = %+v", answer)
@@ -109,7 +123,7 @@ func TestActiveMessageResourcesFixtureHasPresentationIndependentAnswerKey(t *tes
 			t.Errorf("semantic answer key must not claim evaluator-observed field %q: %s", field, fixture.AnswerKey)
 		}
 	}
-	for _, reference := range []chatwork.Reference{resources.Files.Matches[0].Ref, resources.Tasks.Matches[0].Ref} {
+	for _, reference := range []chatwork.Reference{resources.Files.Matches[0].Ref, resources.Tasks.Open.Matches[0].Ref} {
 		if err := chatwork.ValidateReference(reference.Kind, reference.Value); err != nil {
 			t.Fatalf("resource reference %q is not canonical: %v", reference.Value, err)
 		}
@@ -119,7 +133,7 @@ func TestActiveMessageResourcesFixtureHasPresentationIndependentAnswerKey(t *tes
 func TestActiveMessageResourcesExpectedSequenceReusesRefsAndVerifiesBothShowResults(t *testing.T) {
 	fixture := messageResourcesFixture()
 	scenario := activeMessageResourcesScenario()
-	if scenario.ID != "active.message-resources" || scenario.ProviderCallBudget != 4 || scenario.ExternalProcessingBudget != 0 || scenario.WriteCallBudget != 0 ||
+	if scenario.ID != "active.message-resources" || scenario.ProviderCallBudget != 5 || scenario.ExternalProcessingBudget != 0 || scenario.WriteCallBudget != 0 ||
 		len(scenario.ExpectedCommandArgv) != 3 || len(scenario.Operations) != 3 || !json.Valid(scenario.AnswerKey) {
 		t.Fatalf("resource expected sequence is not fixture-complete: %+v", scenario)
 	}
@@ -141,7 +155,7 @@ func TestActiveMessageResourcesExpectedSequenceReusesRefsAndVerifiesBothShowResu
 	wantSequence := [][]string{
 		{"messages", "resources", "--room", fixture.Room.Value, "--message", fixture.Message.Value, "--kind", "all"},
 		{"files", "show", "--room", fixture.Room.Value, "--file", fixture.Resources.MessageResources.Files.Matches[0].Ref.Value},
-		{"room-tasks", "show", "--room", fixture.Room.Value, "--task", fixture.Resources.MessageResources.Tasks.Matches[0].Ref.Value},
+		{"room-tasks", "show", "--room", fixture.Room.Value, "--task", fixture.Resources.MessageResources.Tasks.Open.Matches[0].Ref.Value},
 	}
 	if !reflect.DeepEqual(scenario.ExpectedCommandArgv, wantSequence) {
 		t.Fatalf("fixture expected command arguments = %v, want exact resource refs: %v", scenario.ExpectedCommandArgv, wantSequence)
@@ -149,7 +163,7 @@ func TestActiveMessageResourcesExpectedSequenceReusesRefsAndVerifiesBothShowResu
 	wantOperationArgs := map[string]map[string]string{
 		"messages resources": {"--room": fixture.Room.Value, "--message": fixture.Message.Value, "--kind": "all"},
 		"files show":         {"--room": fixture.Room.Value, "--file": fixture.Resources.MessageResources.Files.Matches[0].Ref.Value},
-		"room-tasks show":    {"--room": fixture.Room.Value, "--task": fixture.Resources.MessageResources.Tasks.Matches[0].Ref.Value},
+		"room-tasks show":    {"--room": fixture.Room.Value, "--task": fixture.Resources.MessageResources.Tasks.Open.Matches[0].Ref.Value},
 	}
 	for path, wantArgs := range wantOperationArgs {
 		operation := scenario.Operations[path]
@@ -211,8 +225,8 @@ func TestActiveMessageResourcesExpectedSequenceReusesRefsAndVerifiesBothShowResu
 		Room:    ref(chatwork.ReferenceRoom, expectedSequenceFlag(taskArgs, "--room")),
 		TaskRef: ref(chatwork.ReferenceTask, expectedSequenceFlag(taskArgs, "--task")),
 	}
-	if taskRequest.TaskRef != resourcesResult.MessageResources.Tasks.Matches[0].Ref {
-		t.Fatalf("room-tasks show rewrote task reference: got %+v, resources returned %+v", taskRequest.TaskRef, resourcesResult.MessageResources.Tasks.Matches[0].Ref)
+	if taskRequest.TaskRef != resourcesResult.MessageResources.Tasks.Open.Matches[0].Ref {
+		t.Fatalf("room-tasks show rewrote task reference: got %+v, resources returned %+v", taskRequest.TaskRef, resourcesResult.MessageResources.Tasks.Open.Matches[0].Ref)
 	}
 	taskShown, err := service.Execute(ctx, binding, taskRequest)
 	if err != nil {
@@ -226,7 +240,7 @@ func TestActiveMessageResourcesExpectedSequenceReusesRefsAndVerifiesBothShowResu
 		t.Fatalf("room-task show projection did not confirm the canonical target: output=%s err=%v", taskOutput, err)
 	}
 
-	wantTasks := []chatwork.Task{chatwork.TaskFilesList, chatwork.TaskRoomTasksList, chatwork.TaskFilesShow, chatwork.TaskRoomTasksShow}
+	wantTasks := []chatwork.Task{chatwork.TaskFilesList, chatwork.TaskRoomTasksList, chatwork.TaskRoomTasksList, chatwork.TaskFilesShow, chatwork.TaskRoomTasksShow}
 	if len(port.requests) != len(wantTasks) {
 		t.Fatalf("internal provider call count = %d, want %d: %+v", len(port.requests), len(wantTasks), port.requests)
 	}

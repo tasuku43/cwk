@@ -1469,8 +1469,8 @@ func TestRenderMessageResourcesEmitsExactReferencesAndSelectedBoundsOnly(t *test
 	result.MessageResources.Files.SourceCount = 17
 	result.MessageResources.Files.Matches = append(result.MessageResources.Files.Matches, result.MessageResources.Files.Matches[0])
 	result.MessageResources.Files.Matches[0].Name = "hostile file\nname"
-	result.MessageResources.Tasks.SourceCount = 23
-	result.MessageResources.Tasks.Matches[0].Body = "[download] https://example.com/private\x1b"
+	result.MessageResources.Tasks.Open.SourceCount = 23
+	result.MessageResources.Tasks.Open.Matches[0].Body = "[download] https://example.com/private\x1b"
 	got, err := Render(result)
 	if err != nil {
 		t.Fatal(err)
@@ -1478,8 +1478,9 @@ func TestRenderMessageResourcesEmitsExactReferencesAndSelectedBoundsOnly(t *test
 	want := "message-resources room-ref=42 message-ref=100 kind=all\n" +
 		"files source-count=17 limit=100 complete=false absence=unknown matched=2\n" +
 		"  file-ref=300\n  file-ref=300\n" +
-		"room-tasks source-count=23 limit=100 complete=false absence=unknown matched=1\n" +
-		"  task-ref=200\n"
+		"room-tasks status=open source-count=23 limit=100 complete=false absence=unknown matched=1\n" +
+		"  task-ref=200\n" +
+		"room-tasks status=done source-count=0 limit=100 complete=false absence=unknown matched=0\n"
 	if got != want {
 		t.Fatalf("message resources projection = %q, want %q", got, want)
 	}
@@ -1522,14 +1523,15 @@ func TestRenderMessageResourcesKeepsExplicitEmptySelectedTasksSource(t *testing.
 	result := resultForTask(chatwork.TaskMessagesResources)
 	result.MessageResources.Kind = chatwork.MessageResourceTasks
 	result.MessageResources.Files = nil
-	result.MessageResources.Tasks.Matches = []chatwork.WorkTask{}
-	result.MessageResources.Tasks.SourceCount = 0
+	result.MessageResources.Tasks.Open.Matches = []chatwork.WorkTask{}
+	result.MessageResources.Tasks.Open.SourceCount = 0
 	output, err := Render(result)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := "message-resources room-ref=42 message-ref=100 kind=tasks\n" +
-		"room-tasks source-count=0 limit=100 complete=false absence=unknown matched=0\n"
+		"room-tasks status=open source-count=0 limit=100 complete=false absence=unknown matched=0\n" +
+		"room-tasks status=done source-count=0 limit=100 complete=false absence=unknown matched=0\n"
 	if output != want {
 		t.Fatalf("output = %q, want %q", output, want)
 	}
@@ -1638,8 +1640,9 @@ func resultForTask(task chatwork.Task) chatwork.Result {
 			Files: &chatwork.FileMessageResourceSource{
 				SourceCount: 1, Coverage: chatwork.Coverage{Kind: "provider_window", Limit: 100, Complete: false}, Absence: chatwork.MessageResourceAbsenceUnknown, Matches: []chatwork.File{file},
 			},
-			Tasks: &chatwork.RoomTaskMessageResourceSource{
-				SourceCount: 1, Coverage: chatwork.Coverage{Kind: "provider_window", Limit: 100, Complete: false}, Absence: chatwork.MessageResourceAbsenceUnknown, Matches: []chatwork.WorkTask{workTask},
+			Tasks: &chatwork.RoomTaskMessageResourceSources{
+				Open: chatwork.RoomTaskMessageResourceSource{SourceCount: 1, Coverage: chatwork.Coverage{Kind: "provider_window", Limit: 100, Complete: false}, Absence: chatwork.MessageResourceAbsenceUnknown, Matches: []chatwork.WorkTask{workTask}},
+				Done: chatwork.RoomTaskMessageResourceSource{SourceCount: 0, Coverage: chatwork.Coverage{Kind: "provider_window", Limit: 100, Complete: false}, Absence: chatwork.MessageResourceAbsenceUnknown, Matches: []chatwork.WorkTask{}},
 			},
 		}
 	case chatwork.TaskMessagesSend:
