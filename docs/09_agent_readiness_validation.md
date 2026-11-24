@@ -119,7 +119,34 @@ preserve duplicate observations. A later exploratory run used a fixture-backed c
 
 Scoring compares answers with the shared key. Presentation-specific explanations are not accepted as substitutes for semantic correctness.
 
-A later limited source-preserving clean-body probe used three synthetic quote
+On 2026-11-24, an initial Luna max run against a fixed `f2bacd1` build used
+13 commands, including six help calls, for a synthetic completion-message
+task. It treated the assignee ID as a task ID, got a not-found error, then
+manually compared a done-task list; it did not discover the candidate lookup.
+It used 282,467 input tokens (242,048 cached) and 4,609 output tokens. Earlier
+attempts were invalid because of temporary-profile permissions, an unintended
+PATH-selected binary, or blocked sandbox network access. These are individual
+observations, not a benchmark.
+
+A subsequent Luna max agent used a fixed build from `c000541` to read a
+synthetic test-account completion message. It used `messages resources
+--task-candidates`, passed the returned candidate reference unchanged to
+`room-tasks show`, and described the association as unverified. The run had
+11 command calls, including six help calls, and no command failure. Its usage
+was 148,232 input tokens (126,720 cached) and 3,363 output tokens. Six help
+calls exceeded the two-help unknown-outcome budget. No shell pipeline or
+external parsing tool was observed; interpretation of raw text cannot be
+excluded. This is one live observation, not a benchmark. The launcher
+environment was restricted, but the complete child environment was not
+independently audited.
+
+On the same date, the dedicated test-account read-only smoke passed locally
+using a separate production build from `f2bacd1`, for `account show`,
+`account status`, and `rooms list`.
+The scheduled GitHub Actions smoke was enabled, but its first scheduled run
+was not yet observed. This local check does not establish full API compatibility.
+
+A 2026-11-20 limited source-preserving clean-body probe used three synthetic quote
 windows and six no-tool agent runs. Each run answered all twelve scored fields
 correctly, for both current output and the alternative that appended clean-body records;
 the alternative used 270 more whole-input tokens in each paired run. The
