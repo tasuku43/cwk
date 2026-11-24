@@ -72,6 +72,14 @@ func TestRootTextHelpIsACatalogDerivedNamespaceIndex(t *testing.T) {
 	}
 }
 
+func TestRootHelpMakesMessageResourceLookupDiscoverable(t *testing.T) {
+	catalog := DefaultCatalog()
+	output := string((&CLI{catalog: catalog}).renderRootHelp())
+	if !strings.Contains(output, "メッセージから関連ファイル・タスクや完了通知の候補を探す: cwk messages resources --help") {
+		t.Fatalf("root help hides message resource lookup:\n%s", output)
+	}
+}
+
 func TestHelpAgentFormatIsExplicitlyRetired(t *testing.T) {
 	catalog := helpTestCatalog(t)
 	for _, args := range [][]string{
