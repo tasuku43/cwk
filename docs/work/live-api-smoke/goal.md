@@ -20,8 +20,8 @@ Maintainers can opt in a dedicated Chatwork test account to a scheduled, read-on
 
 ## Acceptance criteria
 
-- [ ] A default-branch-only scheduled workflow runs only with an explicit repository opt-in; missing configuration fails visibly when enabled.
-- [ ] A test-only isolated scope invokes selected production CLI reads with finite bounds and no mutation; no provider stdout/stderr, tokens, account details or room content reach logs or artifacts.
-- [ ] Tests exercise opt-in, missing token, command ordering, failure propagation, scope isolation, and output suppression with synthetic executables, without live calls or credentials.
-- [ ] Japanese documentation explains dedicated test-account setup and the limits of this smoke check. Durable harness and security documents distinguish it from ordinary offline gates.
-- [ ] Fresh Luna review and applicable `task check`, `task security`, and `task public:check` pass; live execution remains unclaimed until an account is configured and an actual scheduled run succeeds.
+- [x] A default-branch-only scheduled workflow runs only with an explicit repository opt-in; missing configuration fails visibly when enabled.
+- [x] A test-only isolated scope invokes selected production CLI reads with finite bounds and no mutation; no provider stdout/stderr, tokens, account details or room content reach logs or artifacts.
+- [x] Tests exercise opt-in, missing token, command ordering, failure propagation, scope isolation, and output suppression with synthetic executables, without live calls or credentials.
+- [x] Japanese documentation explains dedicated test-account setup and the limits of this smoke check. Durable harness and security documents distinguish it from ordinary offline gates.
+- [ ] Fresh Luna review and applicable `task check`, `task security`, and `task public:check` pass; a successful scheduled run remains unclaimed until it occurs.
