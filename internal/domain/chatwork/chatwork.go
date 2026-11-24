@@ -336,6 +336,7 @@ type Request struct {
 	RoomQuery                 string
 	MessageFilter             MessageFilter
 	MessageResourcesKind      MessageResourceKind
+	MessageTaskCandidates     bool
 	MessageRelationFetchLimit int
 	MessageAround             *MessageAroundRequest
 }
@@ -386,10 +387,13 @@ func (r Request) Validate() error {
 		if !validMessageResourceKind(r.MessageResourcesKind) {
 			return fmt.Errorf("messages.resources requires files, tasks, or all")
 		}
+		if r.MessageTaskCandidates && r.MessageResourcesKind == MessageResourceFiles {
+			return fmt.Errorf("message task candidates require tasks or all")
+		}
 		if err := validateMessageResourcesRequestExtras(r); err != nil {
 			return err
 		}
-	} else if r.MessageResourcesKind != "" {
+	} else if r.MessageResourcesKind != "" || r.MessageTaskCandidates {
 		return fmt.Errorf("message resources kind is only valid for messages.resources")
 	}
 	for _, refs := range [][]Reference{r.Admins, r.Members, r.ReadonlyMembers, r.Assignees} {
@@ -805,6 +809,7 @@ type Message struct {
 	Body                 string
 	BodySegments         *MessageBodySegments
 	BodyPatternCandidate MessageBodyPatternCandidate
+	CompletionEvidence   *MessageCompletionEvidence
 	SendTime             int64
 	UpdateTime           *int64
 	RelationState        MessageRelationState
@@ -812,6 +817,12 @@ type Message struct {
 	Replies              []Relation
 	Quotes               []Relation
 	QuoteMatches         []MessageQuoteMatch
+}
+
+// MessageCompletionEvidence is untrusted content used only to compare candidates.
+type MessageCompletionEvidence struct {
+	AssigneeText string
+	TaskBody     string
 }
 
 // MessageBodyPatternCandidate describes an unverified shape of external text.
@@ -1201,7 +1212,7 @@ func (r Result) ValidateFor(request Request) error {
 
 	switch r.Task {
 	case TaskMessagesResources:
-		if r.MessageResources == nil || r.MessageResources.Room != request.Room || r.MessageResources.Message != request.Message || r.MessageResources.Kind != request.MessageResourcesKind {
+		if r.MessageResources == nil || r.MessageResources.Room != request.Room || r.MessageResources.Message != request.Message || r.MessageResources.Kind != request.MessageResourcesKind || (r.MessageResources.Candidates != nil) != request.MessageTaskCandidates {
 			return fmt.Errorf("Chatwork message resources result does not match the exact room, message, and selected kind")
 		}
 		return nil
@@ -2118,6 +2129,9 @@ func validateResultMessage(field string, message Message) error {
 	}
 	if message.BodyPatternCandidate != "" && (message.BodySegments == nil || message.RelationState != MessageRelationsComplete || len(message.BodySegments.Removed) != 0 || len(message.BodySegments.Segments) != 1 || message.BodySegments.Segments[0].Kind != MessageBodyText || message.BodySegments.Segments[0].SourceStart != 0 || message.BodySegments.Segments[0].SourceEnd != len(message.Body) || message.BodySegments.Segments[0].Text != message.Body) {
 		return fmt.Errorf("Chatwork result %s body-pattern candidate requires complete segmentation", field)
+	}
+	if message.CompletionEvidence != nil && (message.BodyPatternCandidate != MessageBodyPatternTaskDone || ValidateReference(ReferenceAccount, message.CompletionEvidence.AssigneeText) != nil) {
+		return fmt.Errorf("Chatwork result %s completion evidence is invalid", field)
 	}
 	if err := validateResultReference(field, message.Ref, ReferenceMessage, false); err != nil {
 		return err

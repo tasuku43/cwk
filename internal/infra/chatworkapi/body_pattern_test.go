@@ -63,3 +63,29 @@ func TestMessageReadMappingPreservesBodyAndPatternCandidate(t *testing.T) {
 		})
 	}
 }
+
+func TestCompletionEvidenceComesOnlyFromCompleteUnverifiedDoneShape(t *testing.T) {
+	const body = "[info][title][dtext:task_done][/title][task aid=123 st=done lt=0 ltype=none]synthetic[/task][/info]"
+	for _, test := range []struct {
+		name string
+		body string
+		want bool
+	}{
+		{"ordinary or provider-shaped", body, true},
+		{"quoted", "[qt][qtmeta aid=123]" + body + "[/qt]", false},
+		{"prefixed recipient", "[To:123]" + body, false},
+		{"truncated", body[:len(body)-2], false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			_, _, _, _, segments := parseNotationWithBody(test.body)
+			candidate := bodyPatternCandidate(test.body, segments)
+			evidence := completionEvidence(test.body, candidate)
+			if (evidence != nil) != test.want {
+				t.Fatalf("evidence = %+v, want available=%t", evidence, test.want)
+			}
+			if evidence != nil && (evidence.AssigneeText != "123" || evidence.TaskBody != "synthetic") {
+				t.Fatalf("evidence mismatch: %+v", evidence)
+			}
+		})
+	}
+}

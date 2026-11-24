@@ -274,7 +274,9 @@ selection completeness.
 For message reads, the optional `body-pattern-candidate` field is an
 unverified classification of a narrowly observed body shape. It is not an
 event, origin, resource-reference, or action claim; no candidate is not proof
-of absence. It never triggers I/O, and the original untrusted body remains.
+of absence. The classification field never triggers I/O, and the original
+untrusted body remains. A separately opted-in lookup may compare this evidence
+with provider-returned task records.
 The field applies to list, show, and their context records, based on the full
 body even when display is truncated. The catalog and list schema declare it.
 Candidate values are `unverified:task-added`, `unverified:task-done`,
@@ -354,6 +356,27 @@ reference pass unchanged to `files show` or `room-tasks show`. Message body
 notation, names, time, and prose do not establish these links.
 Replacing the former single task source with separate `status=open` and
 `status=done` records is an explicit pre-1.0 output compatibility change.
+
+An optional `--task-candidates` on `messages resources` with `--kind tasks` or
+`all` requests one exact read of the selected message and compares a complete
+observed task-done body shape with every typed record in the already-read
+done-task window, before the exact message-reference filter. Match requires
+the wrapper's inner text to equal `WorkTask.Body` and its `aid` text to equal
+`WorkTask.Account.Ref.Value`; no account reference is constructed from the
+body. Every returned task reference comes
+from a typed task result, not message notation. Candidates are labeled
+`unverified`, never a proven event or association; zero and multiple matches
+remain uncertain, and no candidate causes an action. Unrecognized shapes have
+an explicit unavailable candidate state. The opt-in adds one `task-candidates`
+record with `state=available|unavailable` and `absence=unknown`. When available
+it additionally states `count=N` and lists each provider task ref with an
+`unverified` label; zero is an empty bounded result, one is not proof of
+identity, and multiple remain visible as ambiguity. When unavailable it emits
+no count or refs. An exact-message or task-source fault fails the whole command
+without partial output. Bounds and the non-atomic window remain visible. The
+default call path and output stay the same; `--task-candidates` with `--kind
+files` is invalid. The catalog declares all optional fields and the extra
+read/call budget.
 
 ## Future presentation-selection lifecycle
 

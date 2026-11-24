@@ -184,6 +184,9 @@ incomplete, so no matches are reported as `absence=unknown`; any source fault
 suppresses the combined output rather than exposing partial results. Open and
 done task windows are separate sequential observations, not an atomic view;
 the same reference may occur in both or neither during concurrent changes.
+An opt-in completion-task candidate lookup may compare untrusted body-shape
+evidence with typed task results, but must mark every match unverified and
+never turn body text into an action reference, event, or automatic action.
 
 ## Controlled execution boundary
 

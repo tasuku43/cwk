@@ -208,6 +208,11 @@ The test suite has complementary levels:
   and return no partial result after failure or cancellation. Tests verify two
   task calls or three all-kind calls, exact query order, and unchanged binding.
   Body notation cannot infer resource kind or message existence.
+- Opt-in completion-task candidate tests require one exact message read,
+  existing bounded done-task reads, provider-sourced candidate references,
+  exact body/assignee matching, unverified and unknown-absence framing,
+  ambiguous and spoofed inputs, and no extra default calls. Malformed or
+  unsupported notation is unavailable; faults do not yield partial output.
 - Text-help navigation tests require one root entry per direct command or
   top-level namespace, catalog-relative ordering within the direct and
   namespace sections, exact namespace membership/counts, no leaf duplication at

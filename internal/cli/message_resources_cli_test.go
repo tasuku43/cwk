@@ -65,6 +65,45 @@ func TestMessagesResourcesCLIUsesExactReferencesAndPrintsBoundedSources(t *testi
 	}
 }
 
+func TestMessageTaskCandidatesRejectFilesOnlyBeforeProviderCalls(t *testing.T) {
+	spec := chatworkRuntimeSpec(t, "messages resources")
+	port := &chatworkRuntimePort{}
+	cli, authenticator, stdout, _ := chatworkRuntimeCLI(t, spec, port)
+	code := runChatwork(chatworkRuntimeContext(spec), cli, spec, chatworkRuntimeIntent(spec), []string{"--room", "42", "--message", "100", "--kind", "files", "--task-candidates"})
+	if code == ExitOK || authenticator.calls != 0 || port.calls != 0 || stdout.Len() != 0 {
+		t.Fatalf("invalid candidate request code=%d auth=%d provider=%d output=%q", code, authenticator.calls, port.calls, stdout.String())
+	}
+}
+
+func TestMessageTaskCandidatesCLIShowsOnlyUnverifiedProviderRefs(t *testing.T) {
+	spec := chatworkRuntimeSpec(t, "messages resources")
+	room := chatworkRuntimeRef(t, chatwork.ReferenceRoom, "42")
+	message := chatworkRuntimeRef(t, chatwork.ReferenceMessage, "100")
+	account := chatwork.Account{Ref: chatworkRuntimeRef(t, chatwork.ReferenceAccount, "7")}
+	task := chatwork.WorkTask{Ref: chatworkRuntimeRef(t, chatwork.ReferenceTask, "601"), Room: chatwork.Room{Ref: room}, Account: account, AssignedBy: account, Message: chatworkRuntimeRef(t, chatwork.ReferenceMessage, "101"), Body: "synthetic", Status: "done"}
+	body := "[info][title][dtext:task_done][/title][task aid=7 st=done lt=0 ltype=none]synthetic[/task][/info]"
+	port := &chatworkRuntimePort{result: func(request chatwork.Request) (chatwork.Result, error) {
+		switch request.Task {
+		case chatwork.TaskRoomTasksList:
+			tasks := []chatwork.WorkTask{}
+			if request.Status == "done" {
+				tasks = append(tasks, task)
+			}
+			return chatwork.Result{Task: request.Task, Coverage: resourceCoverage(), Tasks: tasks}, nil
+		case chatwork.TaskMessagesShow:
+			return chatwork.Result{Task: request.Task, Coverage: chatwork.Coverage{Kind: "single_operation", Complete: true}, Messages: []chatwork.Message{{Ref: message, Room: room, Sender: account, Body: body, BodySegments: &chatwork.MessageBodySegments{Segments: []chatwork.MessageBodySegment{{Kind: chatwork.MessageBodyText, Text: body, SourceEnd: len(body)}}}, BodyPatternCandidate: chatwork.MessageBodyPatternTaskDone, CompletionEvidence: &chatwork.MessageCompletionEvidence{AssigneeText: "7", TaskBody: "synthetic"}}}}, nil
+		default:
+			t.Fatalf("unexpected provider task: %s", request.Task)
+			return chatwork.Result{}, nil
+		}
+	}}
+	cli, authenticator, stdout, stderr := chatworkRuntimeCLI(t, spec, port)
+	code := runChatwork(chatworkRuntimeContext(spec), cli, spec, chatworkRuntimeIntent(spec), []string{"--room", "42", "--message", "100", "--kind", "tasks", "--task-candidates"})
+	if code != ExitOK || authenticator.calls != 1 || port.calls != 3 || !strings.Contains(stdout.String(), "task-candidates state=available count=1 absence=unknown\n  task-ref=601 association=unverified\n") {
+		t.Fatalf("code=%d auth=%d calls=%d output=%q error=%q", code, authenticator.calls, port.calls, stdout.String(), stderr.String())
+	}
+}
+
 func TestMessagesResourcesCLISecondSourceFaultProducesNoPartialStdout(t *testing.T) {
 	spec := chatworkRuntimeSpec(t, "messages resources")
 	room := chatworkRuntimeRef(t, chatwork.ReferenceRoom, "42")

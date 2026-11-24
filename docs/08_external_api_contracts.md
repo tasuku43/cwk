@@ -150,6 +150,12 @@ same-room typed `message_id` values. Any selected source fault or cancellation
 fails the whole task without partial output, and its false completeness does
 not prove absence. Status windows are not atomic: a task transitioning between
 reads can appear in both or neither; matches stay in their respective windows.
+With explicit `--task-candidates`, the task adds one exact
+`GET /rooms/{room_id}/messages/{message_id}` read. It compares only the
+observed complete task-done body shape and assignee text with typed done-task
+records; any resulting reference is copied from the task record and remains
+an unverified candidate. No match does not prove absence. Without this opt-in
+the additional message read is not made.
 
 `messages send` and `messages update` require exactly one of literal `--body`
 or `--body-file`; the literal `-` selects injected stdin. The CLI consumes

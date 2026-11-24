@@ -56,7 +56,7 @@
     {"id":"post-rooms-room_id-messages","method":"POST","path":"/rooms/{room_id}/messages","capability_ids":["chatwork.messages.manage"]},
     {"id":"put-rooms-room_id-messages-read","method":"PUT","path":"/rooms/{room_id}/messages/read","capability_ids":["chatwork.messages.manage"]},
     {"id":"put-rooms-room_id-messages-unread","method":"PUT","path":"/rooms/{room_id}/messages/unread","capability_ids":["chatwork.messages.manage"]},
-    {"id":"get-rooms-room_id-messages-message_id","method":"GET","path":"/rooms/{room_id}/messages/{message_id}","capability_ids":["chatwork.messages.manage"]},
+    {"id":"get-rooms-room_id-messages-message_id","method":"GET","path":"/rooms/{room_id}/messages/{message_id}","capability_ids":["chatwork.messages.manage","chatwork.message-resources.inspect"]},
     {"id":"put-rooms-room_id-messages-message_id","method":"PUT","path":"/rooms/{room_id}/messages/{message_id}","capability_ids":["chatwork.messages.manage"]},
     {"id":"delete-rooms-room_id-messages-message_id","method":"DELETE","path":"/rooms/{room_id}/messages/{message_id}","capability_ids":["chatwork.messages.manage"]},
     {"id":"get-rooms-room_id-tasks","method":"GET","path":"/rooms/{room_id}/tasks","capability_ids":["chatwork.room-tasks.manage","chatwork.message-resources.inspect"]},

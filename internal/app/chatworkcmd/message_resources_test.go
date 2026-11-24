@@ -17,11 +17,12 @@ type messageResourcesStep struct {
 }
 
 type messageResourcesPort struct {
-	steps    []messageResourcesStep
-	requests []chatwork.Request
-	contexts []context.Context
-	bindings []authn.BindingID
-	cancel   context.CancelFunc
+	steps       []messageResourcesStep
+	requests    []chatwork.Request
+	contexts    []context.Context
+	bindings    []authn.BindingID
+	cancel      context.CancelFunc
+	cancelAfter int
 }
 
 func (p *messageResourcesPort) Execute(ctx context.Context, binding authn.BindingID, request chatwork.Request) (chatwork.Result, error) {
@@ -36,7 +37,7 @@ func (p *messageResourcesPort) Execute(ctx context.Context, binding authn.Bindin
 	if request.Task != step.task {
 		return chatwork.Result{}, fmt.Errorf("source request %s, want %s", request.Task, step.task)
 	}
-	if p.cancel != nil {
+	if p.cancel != nil && (p.cancelAfter == 0 || len(p.requests) == p.cancelAfter) {
 		p.cancel()
 	}
 	return step.result, step.err

@@ -47,11 +47,18 @@ type RoomTaskMessageResourceSources struct {
 // contains only explicit file/task message references in the exact room and
 // does not imply that the message itself exists or that the source is complete.
 type MessageResources struct {
-	Room    Reference
-	Message Reference
-	Kind    MessageResourceKind
-	Files   *FileMessageResourceSource
-	Tasks   *RoomTaskMessageResourceSources
+	Room       Reference
+	Message    Reference
+	Kind       MessageResourceKind
+	Files      *FileMessageResourceSource
+	Tasks      *RoomTaskMessageResourceSources
+	Candidates *MessageTaskCandidates
+}
+
+// MessageTaskCandidates contains only unverified candidates from the done window.
+type MessageTaskCandidates struct {
+	Available bool
+	Matches   []WorkTask
 }
 
 func validMessageResourceKind(kind MessageResourceKind) bool {
@@ -104,6 +111,22 @@ func validateMessageResources(resources MessageResources) error {
 		}
 		if err := validateRoomTaskMessageResourceSource(resources.Room, resources.Message, resources.Tasks.Done); err != nil {
 			return err
+		}
+	}
+	if resources.Candidates != nil {
+		if resources.Tasks == nil || (resources.Candidates.Available && resources.Candidates.Matches == nil) || (!resources.Candidates.Available && resources.Candidates.Matches != nil) {
+			return fmt.Errorf("message task candidate state is invalid")
+		}
+		if len(resources.Candidates.Matches) > resources.Tasks.Done.SourceCount {
+			return fmt.Errorf("message task candidates exceed the done window")
+		}
+		for _, task := range resources.Candidates.Matches {
+			if err := validateResultWorkTask("message task candidate", task, false); err != nil {
+				return err
+			}
+			if task.Room.Ref != resources.Room || task.Status != "done" {
+				return fmt.Errorf("message task candidate has invalid scope or status")
+			}
 		}
 	}
 	return nil

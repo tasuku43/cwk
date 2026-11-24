@@ -934,6 +934,16 @@ func renderMessageResources(output *strings.Builder, resources chatwork.MessageR
 			}
 		}
 	}
+	if resources.Candidates != nil {
+		if !resources.Candidates.Available {
+			line(output, "task-candidates state=unavailable absence=unknown")
+		} else {
+			line(output, "task-candidates state=available count=%d absence=unknown", len(resources.Candidates.Matches))
+			for _, task := range resources.Candidates.Matches {
+				line(output, "  task-ref=%s association=unverified", ref(task.Ref))
+			}
+		}
+	}
 }
 
 func renderInviteLink(output *strings.Builder, label string, invite chatwork.InviteLink) {
@@ -1203,6 +1213,15 @@ func validateReferences(result chatwork.Result) error {
 		}
 		if result.MessageResources.Tasks != nil {
 			for _, task := range append(append([]chatwork.WorkTask(nil), result.MessageResources.Tasks.Open.Matches...), result.MessageResources.Tasks.Done.Matches...) {
+				for _, value := range []chatwork.Reference{task.Ref, task.Room.Ref, task.Account.Ref, task.Account.Room, task.AssignedBy.Ref, task.AssignedBy.Room, task.Message} {
+					if err := add(value); err != nil {
+						return err
+					}
+				}
+			}
+		}
+		if result.MessageResources.Candidates != nil {
+			for _, task := range result.MessageResources.Candidates.Matches {
 				for _, value := range []chatwork.Reference{task.Ref, task.Room.Ref, task.Account.Ref, task.Account.Room, task.AssignedBy.Ref, task.AssignedBy.Room, task.Message} {
 					if err := add(value); err != nil {
 						return err

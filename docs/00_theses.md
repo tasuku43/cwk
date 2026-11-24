@@ -225,7 +225,12 @@ Chatwork data is converted into a typed, provider-independent task result before
   `body-pattern-candidate`; it is untrusted evidence of a text shape, never a
   claim that the provider generated a message or that an event occurred. An
   ordinary user can post the same markup. Missing candidates prove nothing;
-  candidates never create references, relationships, or provider calls.
+  this classification field never creates references, relationships, or calls.
+- An explicitly requested completion-task candidate lookup may compare the
+  observed completion-shaped body and assignee text against bounded typed task
+  results. It returns only task references obtained from those results, always
+  as unverified candidates; neither a unique match nor a missing match proves
+  an event or association. The default resource lookup remains unchanged.
 - Explicit To, reply, quote, identity, ordering, coverage, and unresolved-reference facts remain distinguishable when relevant to the outcome.
 - Provider-authored access limitation is independent from a bounded window:
   normal zero, partial restriction, full restriction of the requested window,

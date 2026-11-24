@@ -502,6 +502,11 @@ func buildChatworkRequest(command CommandSpec, arguments chatworkArguments, now 
 				return chatwork.Request{}, fmt.Errorf("この Chatwork タスクでは --kind に対応していません")
 			}
 			request.MessageResourcesKind = chatwork.MessageResourceKind(value)
+		case "--task-candidates":
+			if request.Task != chatwork.TaskMessagesResources {
+				return chatwork.Request{}, fmt.Errorf("この Chatwork タスクでは --task-candidates に対応していません")
+			}
+			request.MessageTaskCandidates = true
 		case "--invite-code", "--code":
 			request.InviteCode = value
 		case "--regenerate-code":
@@ -728,7 +733,7 @@ func buildChatworkExecutionRequest(command CommandSpec, base operation.Intent, a
 }
 
 func chatworkBooleanFlag(name string) bool {
-	return name == "--self-unread" || name == "--create-download-url" || name == "--regenerate-code" || name == "--jst"
+	return name == "--self-unread" || name == "--create-download-url" || name == "--regenerate-code" || name == "--jst" || name == "--task-candidates"
 }
 
 func containsExact(values []string, wanted string) bool {

@@ -272,6 +272,12 @@ cwk files show --room <room-id> --file <file-ref>
 cwk room-tasks show --room <room-id> --task <task-ref>
 ```
 
+完了通知に似たメッセージからも候補を探すには、`messages resources` に
+`--task-candidates` を加えます。完了タスクの本文と担当者を照合し、見つかった
+参照を `association=unverified` として表示します。本文は通常投稿でも模倣でき、
+同じ内容のタスクもあり得るため、1件だけでも通知との関係は確定しません。候補が
+0件でも、取得範囲の外などに存在する可能性があります。追加で対象メッセージを1件読みます。
+
 タスク一覧と詳細では、期限の Unix 秒と種類を表示します。`deadline-state` は
 `none`、`date`、`time`、`unknown`、`unavailable` のいずれかです。有効な期限だけ
 `deadline-jst` を併記し、日付のみの期限は日付、時刻付きの期限は `+09:00` の

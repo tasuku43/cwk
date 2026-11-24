@@ -712,6 +712,9 @@ Add the smallest set that proves the capability:
   duplicates across windows, preserve canonical follow-up references, and
   return no partial result after a source failure. Never infer resource kind or
   message existence from body notation;
+- opt-in completion-task candidates may compare the observed completion-body
+  shape with typed done tasks after one exact message read. Keep every match
+  unverified and provider-referenced; do not claim an event, identity or absence;
 - a no-post-processing agent transcript, the historical candidate-C baseline,
   and the current headerless task-projection contract, including its fixed
   positional message schema and subtractive-field rules; any future replacement

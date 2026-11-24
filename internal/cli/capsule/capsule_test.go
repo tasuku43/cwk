@@ -1537,6 +1537,23 @@ func TestRenderMessageResourcesKeepsExplicitEmptySelectedTasksSource(t *testing.
 	}
 }
 
+func TestRenderMessageTaskCandidatesKeepsUncertaintyExplicit(t *testing.T) {
+	result := resultForTask(chatwork.TaskMessagesResources)
+	result.MessageResources.Candidates = &chatwork.MessageTaskCandidates{}
+	got, err := Render(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got, "task-candidates state=unavailable absence=unknown\n") || strings.Contains(got, "task-candidates state=unavailable count=") {
+		t.Fatalf("unavailable candidate state is misleading: %s", got)
+	}
+	result.MessageResources.Candidates = &chatwork.MessageTaskCandidates{Available: true, Matches: []chatwork.WorkTask{}}
+	got, err = Render(result)
+	if err != nil || !strings.Contains(got, "task-candidates state=available count=0 absence=unknown\n") {
+		t.Fatalf("empty candidate state is misleading: %s, %v", got, err)
+	}
+}
+
 func TestRenderNamesMessageWindowWithoutProviderCoverageKind(t *testing.T) {
 	result := resultForTask(chatwork.TaskMessagesList)
 	result.Coverage.Kind = "differential_window"

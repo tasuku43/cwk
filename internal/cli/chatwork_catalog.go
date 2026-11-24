@@ -145,12 +145,13 @@ func chatworkCommandSpecs() []CommandSpec {
 				integerFlag("--resolve-relations", false, "返信元の追加取得件数（0〜100、値を省略すると5）。--context 省略時は replies、0でも replies の固定最新範囲を読みます。"),
 				boolFlag("--jst", "+09:00日時を併記。"),
 			}, messageFields(room, message, account, false), chatwork.TaskMessagesShow),
-		chatworkRead("messages resources", "指定したメッセージに関連するファイルとルームタスクを探す", "--room <room-id> --message <message-ref> --kind files|tasks|all", RoleAct,
+		chatworkRead("messages resources", "指定したメッセージに関連するファイルとルームタスクを探す", "--room <room-id> --message <message-ref> --kind files|tasks|all [--task-candidates]", RoleAct,
 			"chatwork.message-resources.inspect", "ファイルと未完了・完了タスクを各最大100件読み、ルームとメッセージ参照が完全一致する候補を返す。本文記法からイベント種別やメッセージの存在は推測しない",
 			[]CommandInput{
 				refFlag("--room", true, room, "リソースを探すルームです。"),
 				refFlag("--message", true, message, "リソースを探すメッセージ参照。表示された値をそのまま指定し、完全一致で照合します。本文記法や表示名は使いません。"),
 				enumFlag("--kind", true, "files、未完了タスク、完了タスクの順に選択ソースを各最大100件読みます。", "files", "tasks", "all"),
+				boolFlag("--task-candidates", "完了通知に似た本文と完了タスクを照合し、未検証候補を返します。tasks または all が必要です。"),
 			}, messageResourceFields(room, message, file, task), chatwork.TaskMessagesResources),
 		chatworkMutation("messages update", "指定したメッセージを更新する", "--room <room-id> --message <message-ref> [--body <text>] [--body-file <path>]", RoleAct,
 			"chatwork.messages.manage", "指定したメッセージ一件の本文を置き換える",
@@ -730,6 +731,11 @@ func messageResourceFields(room, message, file, task string) []OutputField {
 		textField("done_tasks_absence", "完了タスクの不在は確認できないため unknown。"),
 		integerField("done_tasks_matched", "完了タスクソース内の一致件数。"),
 		refArrayField("done_task_ref", task, "完了タスクの一致参照。room-tasks show に変更せず渡します。"),
+		textField("task_candidates_state", "候補検索時だけ available または unavailable。"),
+		integerField("task_candidates_count", "候補検索が available の場合の候補件数。"),
+		textField("task_candidates_absence", "候補の不在は確認できないため unknown。"),
+		refArrayField("candidate_task_ref", task, "未検証の完了タスク候補参照。本文でなくプロバイダーのタスク結果から得ます。"),
+		textField("candidate_task_association", "各候補の association は常に unverified で、通知との関係を証明しません。"),
 	)
 }
 func inviteFields(invite string) []OutputField {
