@@ -1,7 +1,0 @@
-# Context
-
-Feedback requests periodic verification against the real API with a test account; existing fixtures are synthetic. The current harness explicitly says ordinary automated tests never read developer credentials or contact live Chatwork. The CLI's `account show`, `account status`, and `rooms list` are read tasks; API transport already bounds calls and targets the fixed Chatwork origin. A disposable XDG configuration must select only these tasks. At the time of initial design, no dedicated Chatwork secret was configured. Do not print secret values or real API responses.
-
-The opt-in schedule, isolated read-only script, offline tests, documented security exception, and closed workflow contract are deployed to the default branch. Independent review found that manual dispatch can select a modified branch and that the schedule payload does not guarantee the default-branch field; both were addressed by retaining schedule only and using its documented default-branch behavior. A fresh independent re-review found no remaining actionable issues. Synthetic tests, `task check`, `task security`, and `task public:check` passed.
-
-On 2026-11-24 the user confirmed a dedicated test account. The production CLI built from fixed commit `f2bacd1` passed the local read-only smoke for account, status, and rooms. The dedicated repository secret and opt-in variable were configured without logging values. The next scheduled GitHub Actions run has not yet occurred; the local run is not evidence that the scheduled job succeeded.

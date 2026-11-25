@@ -157,8 +157,11 @@ audited. This single observation does not establish a general improvement.
 On 2026-11-24, the dedicated test-account read-only smoke passed locally
 using a separate production build from `f2bacd1`, for `account show`,
 `account status`, and `rooms list`.
-The scheduled GitHub Actions smoke was enabled, but its first scheduled run
-was not yet observed. This local check does not establish full API compatibility.
+The scheduled GitHub Actions smoke subsequently ran successfully on
+2026-11-24 UTC: [run 45434092634](https://github.com/tasuku43/cwk/actions/runs/45434092634)
+built the production CLI and completed the read-only check on default-branch
+revision `28e6139`. This is a different revision from the local run and the
+rewritten local main. Neither check establishes full API compatibility.
 
 A 2026-11-20 limited source-preserving clean-body probe used three synthetic quote
 windows and six no-tool agent runs. Each run answered all twelve scored fields
