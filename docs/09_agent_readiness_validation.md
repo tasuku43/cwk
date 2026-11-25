@@ -133,14 +133,28 @@ synthetic test-account completion message. It used `messages resources
 --task-candidates`, passed the returned candidate reference unchanged to
 `room-tasks show`, and described the association as unverified. The run had
 11 command calls, including six help calls, and no command failure. Its usage
-was 148,232 input tokens (126,720 cached) and 3,363 output tokens. Six help
-calls exceeded the two-help unknown-outcome budget. No shell pipeline or
+was 148,232 input tokens (126,720 cached) and 3,363 output tokens. The six
+help calls cover several operations and cannot alone establish whether an
+individual unknown-outcome discovery exceeded its two-help budget. No shell pipeline or
 external parsing tool was observed; interpretation of raw text cannot be
 excluded. This is one live observation, not a benchmark. The launcher
 environment was restricted, but the complete child environment was not
 independently audited.
 
-On the same date, the dedicated test-account read-only smoke passed locally
+On 2026-11-25, a further Luna max run used a fixed build from `690facd`
+after the root help guidance changed. It used four help calls across several
+operations, including a failed `tasks --help` lookup. This total does not by
+itself establish whether a single discovery exceeded its two-help budget. The
+agent found the candidate lookup, passed its returned reference to task detail,
+and described the association as unverified. However, it also read and
+searched repository documents during the investigation, so this is not evidence that
+the task can be completed using CLI discovery alone. The run used 366,038
+input tokens (333,824 cached) and 8,000 output tokens. The binary checksum
+and source revision were unchanged during the run; the complete child
+environment and interpretation of raw message text were not independently
+audited. This single observation does not establish a general improvement.
+
+On 2026-11-24, the dedicated test-account read-only smoke passed locally
 using a separate production build from `f2bacd1`, for `account show`,
 `account status`, and `rooms list`.
 The scheduled GitHub Actions smoke was enabled, but its first scheduled run
