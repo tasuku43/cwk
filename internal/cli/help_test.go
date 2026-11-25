@@ -59,7 +59,8 @@ func TestRootTextHelpIsACatalogDerivedNamespaceIndex(t *testing.T) {
 		"Read test items: cwk items read --help",
 		"Chatwork タスクの成功結果は text",
 		"全体全文検索とリアクション集計はありません",
-		"cwk <namespace> --help",
+		"コマンド一覧と表示できる使い方・必須入力は 'cwk <namespace> --help' でまとめて確認できます。",
+		"追加の説明が必要な場合は、正確なコマンドの末尾に '--help' を付けてください。",
 	} {
 		if !strings.Contains(output, want) {
 			t.Errorf("root help lacks %q:\n%s", want, output)
@@ -528,6 +529,9 @@ func TestRootHelpReportsFullAndStaticFallbackByteCounts(t *testing.T) {
 	withNotice := prependStaticHelpNotice(output)
 	if len(output) == 0 || len(withNotice) != len(staticHelpNotice)+len(output) {
 		t.Fatalf("unexpected root-help byte counts: normal=%d fallback=%d notice=%d", len(output), len(withNotice), len(staticHelpNotice))
+	}
+	if !strings.Contains(string(withNotice), "コマンド一覧と表示できる使い方・必須入力は 'cwk <namespace> --help' でまとめて確認できます。") {
+		t.Fatalf("static fallback lacks selection-neutral namespace guidance:\n%s", withNotice)
 	}
 	for _, route := range []string{"cwk messages list --help", "cwk messages show --help"} {
 		if !strings.Contains(string(output), route) || !strings.Contains(string(withNotice), route) {

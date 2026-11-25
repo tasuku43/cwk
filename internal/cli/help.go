@@ -240,8 +240,8 @@ func (c *CLI) renderRootHelp() []byte {
 		fmt.Fprintf(&output, "設定方法には '%s config --help' を実行してください。\n", ProgramName)
 		return output.Bytes()
 	}
-	fmt.Fprintf(&output, "コマンドを選ぶには '%s <namespace> --help' を実行してください。\n", ProgramName)
-	fmt.Fprintln(&output, "詳細を確認するには、正確なコマンドの末尾に '--help' を付けてください。")
+	fmt.Fprintf(&output, "コマンド一覧と表示できる使い方・必須入力は '%s <namespace> --help' でまとめて確認できます。\n", ProgramName)
+	fmt.Fprintln(&output, "追加の説明が必要な場合は、正確なコマンドの末尾に '--help' を付けてください。")
 	return output.Bytes()
 }
 
