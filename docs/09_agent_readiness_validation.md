@@ -154,6 +154,18 @@ and source revision were unchanged during the run; the complete child
 environment and interpretation of raw message text were not independently
 audited. This single observation does not establish a general improvement.
 
+On 2026-11-27, a Luna max agent investigated the same synthetic notification
+using a fixed build from `5aa2259`, with its working directory outside the
+repository. The observed commands did not read repository documents. It used
+five help calls across multiple operations, passed the candidate reference to
+task detail unchanged, and described its association as unverified. One
+unrelated nonexistent executable failed, and the final answer did not state
+the candidate search's incomplete coverage. Thus the run does not meet the
+full understanding requirement. It used 186,222 input tokens (164,736 cached)
+and 3,229 output tokens. The binary and revision match the recorded checksum
+and revision; the working directory did not prevent access to all other host
+files, and the child environment and raw-text interpretation were not audited.
+
 On 2026-11-24, the dedicated test-account read-only smoke passed locally
 using a separate production build from `f2bacd1`, for `account show`,
 `account status`, and `rooms list`.
