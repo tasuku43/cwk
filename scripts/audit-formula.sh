@@ -80,4 +80,8 @@ staged_formula=$tap_dir/Formula/${binary}.rb
 cp "$formula" "$staged_formula"
 chmod 0644 "$staged_formula"
 brew trust --formula "$tap/$binary"
+brew readall --no-simulate "$tap"
+for arch in arm intel; do
+  brew readall --os=linux "--arch=$arch" "$tap"
+done
 brew audit --strict "$tap/$binary"

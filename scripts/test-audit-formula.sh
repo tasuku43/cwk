@@ -29,6 +29,7 @@ fi
 run_case() {
   expected=$1
   audit_failure=$2
+  readall_failure=$3
   case_root=$test_root/$expected
   mkdir -p "$case_root"
   mkdir -p "$case_root/tmp"
@@ -41,6 +42,7 @@ run_case() {
     FAKE_BREW_EXISTING_TAP=$legacy_tap \
     FAKE_BREW_EXPECT_CONFIG_ROOT=$case_root/tmp \
     FAKE_BREW_AUDIT_FAIL=$audit_failure \
+    FAKE_BREW_READALL_FAIL=$readall_failure \
     FAKE_BREW_EXPECT_FORMULA_MODE=644 \
     TMPDIR=$case_root/tmp \
     BREW_COMMAND=$fake_brew \
@@ -53,7 +55,7 @@ run_case() {
     echo "audit-formula success fixture failed with status $status" >&2
     exit 1
   fi
-  if [[ $expected == failure && $status -eq 0 ]]; then
+  if [[ $expected != success && $status -eq 0 ]]; then
     echo "audit-formula failure fixture unexpectedly succeeded" >&2
     exit 1
   fi
@@ -76,15 +78,30 @@ run_case() {
     exit 1
   fi
   trust_line=$(grep -n -F "trust --formula $formula_ref" "$log" | cut -d: -f1)
-  audit_line=$(grep -n -F "audit --strict $formula_ref" "$log" | cut -d: -f1)
+  readall_line=$(grep -n -F "readall --no-simulate $created_tap" "$log" | cut -d: -f1)
+  linux_arm_line=$(grep -n -F "readall --os=linux --arch=arm $created_tap" "$log" | cut -d: -f1)
   untap_line=$(grep -n -F "untap $created_tap" "$log" | cut -d: -f1)
-  if ((trust_line >= audit_line || audit_line >= untap_line)); then
-    echo "audit-formula trust, audit, and cleanup order is invalid" >&2
+  if ((trust_line >= readall_line || readall_line >= linux_arm_line || linux_arm_line >= untap_line)); then
+    echo "audit-formula trust, readall, and cleanup order is invalid" >&2
     exit 1
+  fi
+  if [[ $readall_failure == true ]]; then
+    if grep -Fq "audit --strict $formula_ref" "$log"; then
+      echo "audit-formula continued after readall failed" >&2
+      exit 1
+    fi
+  else
+    linux_intel_line=$(grep -n -F "readall --os=linux --arch=intel $created_tap" "$log" | cut -d: -f1)
+    audit_line=$(grep -n -F "audit --strict $formula_ref" "$log" | cut -d: -f1)
+    if ((linux_arm_line >= linux_intel_line || linux_intel_line >= audit_line || audit_line >= untap_line)); then
+      echo "audit-formula readall, audit, and cleanup order is invalid" >&2
+      exit 1
+    fi
   fi
 }
 
-run_case success false
-run_case failure true
+run_case success false false
+run_case audit-failure true false
+run_case readall-failure false true
 
 echo "test-audit-formula: OK"

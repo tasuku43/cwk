@@ -237,6 +237,7 @@ records this boundary.
 
 Stable releases support macOS `arm64` and `amd64` through a generated Formula. The Formula:
 
+- declares the macOS requirement and remains readable on macOS and both simulated Linux architectures;
 - selects the archive matching the user's CPU;
 - uses the public release URL;
 - pins the exact checksum;
@@ -254,7 +255,7 @@ same-version collisions with another tool, and the title begins
 path is exactly `Formula/cwk.rb`; tap README changes use a separate reviewed
 change because automated Formula pull requests remain Formula-only.
 
-`scripts/audit-formula.sh` creates a collision-resistant temporary tap name from `mktemp`, verifies that name is not already installed, and records ownership only after `brew tap-new` succeeds. Its exit trap removes only that owned tap. It never pre-emptively untaps a fixed name, so an existing user tap is outside its cleanup authority. After copying the rendered Formula into the owned tap, it fixes that copy to non-executable mode `0644` before strict audit; the source Formula remains unchanged. The release profile tests ownership cleanup on audit success and failure and starts from a `0600` fixture to prove runner umask cannot violate Homebrew's readability contract.
+`scripts/audit-formula.sh` creates a collision-resistant temporary tap name from `mktemp`, verifies that name is not already installed, and records ownership only after `brew tap-new` succeeds. Its exit trap removes only that owned tap. It never pre-emptively untaps a fixed name, so an existing user tap is outside its cleanup authority. After copying the rendered Formula into the owned tap, it fixes that copy to non-executable mode `0644`, runs `brew readall` on the host and separately on simulated Linux arm and Intel, and then performs strict audit; the separate Linux invocations prevent Homebrew caching a host-only Formula evaluation and missing the fresh-tap URL failure observed in v0.5.0; the source Formula remains unchanged. The release profile tests ownership cleanup on audit success and failure and starts from a `0600` fixture to prove runner umask cannot violate Homebrew's readability contract.
 
 Prereleases do not update stable Formula metadata.
 

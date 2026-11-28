@@ -79,6 +79,10 @@ for required in \
     exit 1
   }
 done
+if ! grep -qFx '  depends_on :macos' "$template"; then
+  echo "Formula template must declare its macOS requirement" >&2
+  exit 1
+fi
 if grep -qE '^[[:space:]]*version[[:space:]]+' "$template"; then
   echo "Formula template must derive its version from the versioned release URL" >&2
   exit 1
@@ -466,6 +470,7 @@ for expected_formula in \
   "$repository_url/releases/download/$release_tag/$amd64_asset" \
   "sha256 \"$arm64_sha\"" \
   "sha256 \"$amd64_sha\"" \
+  '  depends_on :macos' \
   'doc.install "LICENSE", "THIRD_PARTY_NOTICES"'; do
   if ! grep -Fq "$expected_formula" "$formula"; then
     echo "rendered Formula is missing: $expected_formula" >&2
@@ -485,6 +490,44 @@ if ! command -v ruby >/dev/null 2>&1; then
   exit 1
 fi
 ruby -c "$formula" >/dev/null
+
+for arch in arm64 amd64; do
+  if [[ $arch == arm64 ]]; then
+    expected_url="$repository_url/releases/download/$release_tag/$arm64_asset"
+    expected_sha=$arm64_sha
+  else
+    expected_url="$repository_url/releases/download/$release_tag/$amd64_asset"
+    expected_sha=$amd64_sha
+  fi
+  ruby - "$formula" "$formula_class" "$arch" "$expected_url" "$expected_sha" <<'RUBY'
+formula_path, class_name, arch, expected_url, expected_sha = ARGV
+module Hardware
+  module CPU
+    def self.arm?
+      ARGV[2] == "arm64"
+    end
+  end
+end
+class Formula
+  class << self
+    attr_reader :selected_url, :selected_sha, :requirements
+    def desc(*); end
+    def homepage(*); end
+    def license(*); end
+    def test(&block); end
+    def url(value); @selected_url = value; end
+    def sha256(value); @selected_sha = value; end
+    def depends_on(value); (@requirements ||= []) << value; end
+  end
+end
+load formula_path
+formula_class = Object.const_get(class_name)
+unless formula_class.selected_url == expected_url && formula_class.selected_sha == expected_sha && formula_class.requirements&.include?(:macos)
+  warn "rendered Formula has incorrect #{arch} archive, checksum or macOS requirement"
+  exit 1
+end
+RUBY
+done
 
 scripts/test-audit-formula.sh >/dev/null
 

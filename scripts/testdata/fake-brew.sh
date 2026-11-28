@@ -57,6 +57,14 @@ case "$command_name" in
     [[ -f "$(tap_path "$tap")/Formula/${binary}.rb" ]]
     printf '%s' "$formula" >"$FAKE_BREW_ROOT/trusted-formula"
     ;;
+  readall)
+    tap=${!#}
+    [[ -f $FAKE_BREW_ROOT/trusted-formula ]]
+    [[ $(<"$FAKE_BREW_ROOT/trusted-formula") == "$tap/"* ]]
+    if [[ ${FAKE_BREW_READALL_FAIL:-false} == true && ${1:-} == --os=linux ]]; then
+      exit 10
+    fi
+    ;;
   audit)
     formula_ref=${2:?}
     [[ -f $FAKE_BREW_ROOT/trusted-formula ]]
