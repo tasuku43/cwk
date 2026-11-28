@@ -77,7 +77,7 @@ Archive names and bytes are deterministic for identical source, tag, full revisi
 
 The tag retains its leading `v`, and architectures keep Go-native names such as `amd64` and `arm64`.
 
-Windows arm64 joins this matrix for future releases; a successful cross-build and archive verification do not by themselves prove execution on Windows arm64. Existing v0.4.0 release assets are unchanged.
+Windows arm64 joins this matrix starting with v0.5.0; a successful cross-build and archive verification do not by themselves prove execution on Windows arm64. Existing v0.4.0 release assets are unchanged.
 
 A derived project may change this matrix only after updating supported-platform documentation, packaging checks, installation instructions, and package-manager metadata together.
 

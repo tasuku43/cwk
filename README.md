@@ -14,7 +14,7 @@ brew install tasuku43/tap/cwk
 
 ビルド済みのアーカイブは [GitHub Releases](https://github.com/tasuku43/cwk/releases) から取得できます。
 
-Windows arm64 向けアーカイブは今後のリリースから追加予定です。公開済み v0.4.0 には含まれません。
+Windows arm64 向けアーカイブは v0.5.0 から利用できます。v0.4.0 には含まれません。
 
 Go が使える環境では、ソースからもインストールできます。Go の必要なバージョンはリポジトリの `go.mod` を参照してください。
 
