@@ -77,7 +77,7 @@ Archive names and bytes are deterministic for identical source, tag, full revisi
 
 The tag retains its leading `v`, and architectures keep Go-native names such as `amd64` and `arm64`.
 
-Windows arm64 joins this matrix starting with v0.5.0; a successful cross-build and archive verification do not by themselves prove execution on Windows arm64. Existing v0.4.0 release assets are unchanged.
+Windows arm64 joins this matrix starting with v0.5.0; a successful cross-build and archive verification do not by themselves prove execution on Windows arm64. The v0.4.0 GitHub Release was later withdrawn; its Git tag remains unchanged.
 
 A derived project may change this matrix only after updating supported-platform documentation, packaging checks, installation instructions, and package-manager metadata together.
 
@@ -181,7 +181,7 @@ maintainer may dispatch the same `Release` workflow with the existing stable
 tag. That recovery path checks out the tag only in the read-only preflight,
 runs the four canonical required profiles, downloads the already-published asset set, requires a non-draft/non-prerelease Release with the exact tag, verifies
 the exact filenames and every checksum, and uploads only `checksums.txt` as
-Formula input. Existing stable Releases `v0.1.0`, `v0.1.1`, `v0.2.0` through `v0.2.4`, `v0.3.2`, and `v0.4.0` retain their five-archive plus checksum schema. Stable tags outside that explicit legacy list require the new six-archive plus checksum schema; missing Windows arm64 cannot downgrade them to legacy. Both schemas require a one-to-one exact archive/checksum-name set before verifying all digests. It never creates, uploads, replaces, or deletes Release assets.
+Formula input. The legacy stable tags `v0.1.0`, `v0.1.1`, `v0.2.0` through `v0.2.4`, `v0.3.2`, and `v0.4.0` use the five-archive plus checksum schema when their Releases are available. Stable tags outside that explicit legacy list require the new six-archive plus checksum schema; missing Windows arm64 cannot downgrade them to legacy. Both schemas require a one-to-one exact archive/checksum-name set before verifying all digests. It never creates, uploads, replaces, or deletes Release assets.
 The normal exact-revision Formula audit and fresh App-token runner then resume.
 
 The workflow uses a public GitHub Release path. It must not embed private asset URLs, personal access tokens, authorization headers, or organization-specific package infrastructure in Formula content.
@@ -323,6 +323,14 @@ local run does not authorize tagging a different revision.
 - If the tag already has a GitHub Release, stop. Do not overwrite its assets or rerun publication as an update operation.
 - If sensitive content reaches a release, stop distribution, revoke affected credentials, preserve incident evidence, and follow the security response process.
 - Do not reuse a stable version for different source or artifacts.
+
+## v0.5.1 rollout observation
+
+On 2026-11-28, [v0.5.1 release run 46155831939](https://github.com/tasuku43/cwk/actions/runs/46155831939) succeeded and all six published archive checksums matched. [Homebrew Formula PR 66](https://github.com/tasuku43/homebrew-tap/pull/66) merged. A fresh isolated Homebrew 7.0.11 prefix successfully tapped the published repository and installed the macOS arm64 binary; an existing local installation also upgraded. The v0.5.0 Formula had failed fresh-tap validation on Linux variants, which prompted the v0.5.1 fix. The v0.5.0 Release body matches its annotated tag, but Git tag message cleanup removed two Markdown headings from the originally prepared v0.5.0 notes. The v0.5.1 annotation was verified verbatim. An isolated `go install github.com/tasuku43/cwk/cmd/cwk@v0.5.1` reported `cwk 0.5.1`.
+
+Before publishing the rewritten history, a checksummed Gitleaks v8.30.1 scan covered all locally available refs. Manual review classified its three generic-key findings as two synthetic fixture SHA-256 digests and a synthetic pagination cursor, not credentials. A subsequent scan of commits added through v0.5.1 returned no findings. Automated scanning and manual review do not prove history contains no confidential material.
+
+After the replacement rollout, the v0.4.0 GitHub Release was withdrawn at the owner's request. Its Git tag still points to the original commit; Go module proxies and checksum databases may retain v0.4.0, so withdrawing the GitHub Release does not retract cached module content. Do not reuse that version for different source.
 
 ## Signing and provenance
 
